@@ -91,6 +91,8 @@ Météo-France (`RR-T-Vent`), publiées sur
 ## Reproduire
 
 ```bash
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
 python3 scripts/01_aggregate.py               # téléchargement (3 périodes) + agrégats mensuels & extrêmes
 python3 scripts/02_prepare.py                 # consolidation station-année
 python3 scripts/02b_homogeneite.py            # stations à rupture nette
@@ -106,4 +108,4 @@ python3 scripts/05_build_html.py              # carte interactive (après 07, 09
 python3 scripts/11_animation_export.py        # GIF + MP4 de l'animation 1900–2025
 ```
 
-Dépendances : Python 3.12, pandas, numpy, scipy, matplotlib, Pillow, ffmpeg. Source : Météo-France / meteo.data.gouv.fr, Licence Ouverte / Etalab.
+Dépendances : Python 3.12, ffmpeg et les paquets de `requirements.txt`. Source : Météo-France / meteo.data.gouv.fr, Licence Ouverte / Etalab.
