@@ -148,6 +148,12 @@ input[type=range]::-moz-range-thumb{width:15px;height:15px;border-radius:50%;bac
 .tooltip .row b{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
 .tooltip .foot{color:#94a3b8;font-size:10px;margin-top:5px;border-top:1px solid rgba(148,163,184,.25);padding-top:4px}
 .tooltip .hintx{color:#cbd5e1;font-size:10.5px;margin-top:4px}
+.gallery{margin-top:20px;padding:15px 16px 16px}
+.gallery h2{font-size:14.5px;margin:0;font-weight:800}
+.gallery-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px;margin-top:12px}
+.gallery figure{margin:0}
+.gallery img,.gallery video{display:block;width:100%;aspect-ratio:3/2;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:10px}
+.gallery figcaption{font-size:11.5px;color:var(--muted);margin-top:6px}
 footer.foot{margin-top:18px;padding:14px 4px 4px;color:#6b7785;font-size:11px;line-height:1.55;border-top:1px solid var(--line)}
 footer.foot b{color:#4b5765}
 @media (max-width:1080px){
@@ -197,6 +203,7 @@ footer.foot b{color:#4b5765}
           <button role="tab" data-mode="layer" aria-selected="false">Saisons &amp; indicateurs</button>
           <button role="tab" data-mode="delta" aria-selected="false">Écart des normales</button>
           <button role="tab" data-mode="dju" aria-selected="false">Chauffage (DJU 18)</button>
+          <button role="tab" data-mode="layer" data-group="clim" aria-selected="false">Climatisation</button>
         </div>
         <label class="switch" title="Afficher ou masquer les postes météorologiques">
           <input type="checkbox" id="showStations" checked>
@@ -330,6 +337,28 @@ footer.foot b{color:#4b5765}
       </section>
     </aside>
   </main>
+
+  <section class="card gallery" aria-label="Toutes les figures">
+    <h2>Toutes les figures</h2>
+    <p class="hint">Cliquez sur une image pour l'ouvrir en grand.</p>
+    <div class="gallery-grid">
+      <figure><a href="figures/carte_evolution_temperatures_france.png" target="_blank" rel="noopener"><img src="figures/carte_evolution_temperatures_france.png" alt="Carte de tendance 1950–2025 et synthèse nationale" loading="lazy"></a><figcaption>Carte de tendance 1950–2025 et synthèse nationale</figcaption></figure>
+      <figure><a href="figures/evolution_nationale_temperatures.png" target="_blank" rel="noopener"><img src="figures/evolution_nationale_temperatures.png" alt="Anomalies annuelles 1900–2025" loading="lazy"></a><figcaption>Anomalies annuelles 1900–2025</figcaption></figure>
+      <figure><a href="figures/evolution_acceleration_temperatures.png" target="_blank" rel="noopener"><img src="figures/evolution_acceleration_temperatures.png" alt="Accélération du réchauffement" loading="lazy"></a><figcaption>Accélération du réchauffement</figcaption></figure>
+      <figure><a href="figures/carte_periodes_25ans.png" target="_blank" rel="noopener"><img src="figures/carte_periodes_25ans.png" alt="Réchauffement par période de 25 ans" loading="lazy"></a><figcaption>Réchauffement par période de 25 ans</figcaption></figure>
+      <figure><a href="figures/carte_saisons_tendances.png" target="_blank" rel="noopener"><img src="figures/carte_saisons_tendances.png" alt="Tendances par saison" loading="lazy"></a><figcaption>Tendances par saison</figcaption></figure>
+      <figure><a href="figures/evolution_saisons_nationales.png" target="_blank" rel="noopener"><img src="figures/evolution_saisons_nationales.png" alt="Séries nationales par saison" loading="lazy"></a><figcaption>Séries nationales par saison</figcaption></figure>
+      <figure><a href="figures/carte_nuit_jour_tendances.png" target="_blank" rel="noopener"><img src="figures/carte_nuit_jour_tendances.png" alt="Tendances des nuits et des jours" loading="lazy"></a><figcaption>Tendances des nuits et des jours</figcaption></figure>
+      <figure><a href="figures/carte_extremes_climatiques.png" target="_blank" rel="noopener"><img src="figures/carte_extremes_climatiques.png" alt="Cartes des extrêmes : gel, nuits tropicales, fortes chaleurs" loading="lazy"></a><figcaption>Cartes des extrêmes : gel, nuits tropicales, fortes chaleurs</figcaption></figure>
+      <figure><a href="figures/evolution_extremes_climatiques.png" target="_blank" rel="noopener"><img src="figures/evolution_extremes_climatiques.png" alt="Évolution nationale des extrêmes" loading="lazy"></a><figcaption>Évolution nationale des extrêmes</figcaption></figure>
+      <figure><a href="figures/evolution_dju18.png" target="_blank" rel="noopener"><img src="figures/evolution_dju18.png" alt="Chauffage : degrés-jours (DJU 18)" loading="lazy"></a><figcaption>Chauffage : degrés-jours (DJU 18)</figcaption></figure>
+      <figure><a href="figures/evolution_dju_climatisation.png" target="_blank" rel="noopener"><img src="figures/evolution_dju_climatisation.png" alt="Climatisation : degrés-jours (base 21 °C)" loading="lazy"></a><figcaption>Climatisation : degrés-jours (base 21 °C)</figcaption></figure>
+      <figure><a href="figures/evolution_gelees.png" target="_blank" rel="noopener"><img src="figures/evolution_gelees.png" alt="Dates de gelée et durée sans gel" loading="lazy"></a><figcaption>Dates de gelée et durée sans gel</figcaption></figure>
+      <figure><a href="figures/palmares_regions.png" target="_blank" rel="noopener"><img src="figures/palmares_regions.png" alt="Palmarès régional et départemental" loading="lazy"></a><figcaption>Palmarès régional et départemental</figcaption></figure>
+      <figure><a href="figures/validation_homogeneite.png" target="_blank" rel="noopener"><img src="figures/validation_homogeneite.png" alt="Validation et homogénéité" loading="lazy"></a><figcaption>Validation et homogénéité</figcaption></figure>
+      <figure><video src="figures/animation_temperatures_france_1900-2025.mp4" controls muted loop playsinline preload="metadata" aria-label="Animation des anomalies annuelles 1900–2025"></video><figcaption>Animation 1900–2025 · <a href="figures/animation_temperatures_france_1900-2025.gif">version GIF (11 Mo)</a></figcaption></figure>
+    </div>
+  </section>
 
   <footer class="foot">
     <b>Source :</b> Météo-France, Données climatologiques de base – quotidiennes (RR-T-Vent), <a href="https://meteo.data.gouv.fr/datasets/donnees-climatologiques-de-base-quotidiennes" target="_blank" rel="noopener">meteo.data.gouv.fr/datasets/donnees-climatologiques-de-base-quotidiennes</a> · Licence Ouverte / Etalab · France métropolitaine (Corse incluse) · Données arrêtées au 13 décembre 2026, analyse sur les années complètes 1900–2025 (2026 exclue).
@@ -947,6 +976,7 @@ function updateYearUI(){
 }
 function updateLayerButtons(){
   Array.from(document.querySelectorAll(".layer-btn")).forEach((b, i) => b.classList.toggle("active", i === layerIdx));
+  updateTabs();
 }
 function buildLayerButtons(){
   const wrap = $("layerControls"); wrap.innerHTML = "";
@@ -1029,13 +1059,17 @@ $("yearSlider").addEventListener("input", e => {
 
 /* ---------- modes ---------- */
 const tabButtons = Array.from(document.querySelectorAll(".tabs button"));
+const climIdx = DATA.layers.findIndex(L => L.group === "clim");
+function updateTabs(){
+  tabButtons.forEach(b => {
+    const on = b.dataset.mode === mode && (mode !== "layer" || !!b.dataset.group === (layerIdx === climIdx));
+    b.classList.toggle("active", on); b.setAttribute("aria-selected", on ? "true" : "false");
+  });
+}
 function setMode(m, opts={}){
   if(m === mode && !opts.force) return;
   mode = m;
-  tabButtons.forEach(b => {
-    const on = b.dataset.mode === m;
-    b.classList.toggle("active", on); b.setAttribute("aria-selected", on ? "true" : "false");
-  });
+  updateTabs();
   hoverStation = -1; tooltip.style.display = "none"; mapContainer.classList.remove("hovering");
   stopPlay();
   if(m === "anomaly"){
@@ -1050,8 +1084,9 @@ function setMode(m, opts={}){
 }
 tabButtons.forEach(b => b.addEventListener("click", () => {
   const m = b.dataset.mode;
-  if(m === mode) return;
-  setMode(m, {autoplay: m === "anomaly", restart: m === "anomaly"});
+  if(b.classList.contains("active")) return;
+  if(m === "layer"){ layerIdx = b.dataset.group ? climIdx : 0; updateLayerButtons(); }
+  setMode(m, {force: true, autoplay: m === "anomaly", restart: m === "anomaly"});
 }));
 $("showStations").addEventListener("change", e => { showStations = e.target.checked; drawMap(); });
 

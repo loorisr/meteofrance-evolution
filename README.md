@@ -11,7 +11,7 @@ Météo-France (`RR-T-Vent`), publiées sur
 
 | Fichier | Contenu |
 |---|---|
-| `index.html` | **Carte interactive autonome** (3,8 Mo, aucun serveur requis) : 7 modes — Tendance 1950–2025, Animation 1900–2025, Périodes de 25 ans, Accélération (dérivée seconde), Saisons & indicateurs (13 sous-cartes : saisons, jour/nuit, extrêmes, climatisation, dates de gelée), Écart des normales, Chauffage (DJU 18) ; survol des stations ; **clic sur une station = série annuelle 1900–2025** ; graphiques nationaux (anomalies, moyenne glissante 20 ans, tendance glissante 20 ans, DJU, climatisation, durée sans gel) ; palmarès régional. |
+| `index.html` | **Carte interactive autonome** (3,8 Mo, aucun serveur requis ; seule la galerie de figures en bas de page a besoin du dossier `figures/`) : 8 modes — Tendance 1950–2025, Animation 1900–2025, Périodes de 25 ans, Accélération (dérivée seconde), Saisons & indicateurs (13 sous-cartes : saisons, jour/nuit, extrêmes, climatisation, dates de gelée), Écart des normales, Chauffage (DJU 18), Climatisation ; survol des stations ; **clic sur une station = série annuelle 1900–2025** ; graphiques nationaux (anomalies, moyenne glissante 20 ans, tendance glissante 20 ans, DJU, climatisation, durée sans gel) ; palmarès régional. |
 | `figures/carte_evolution_temperatures_france.png` | Affiche : carte de tendance 1950–2025 + synthèse nationale 1900–2025. |
 | `figures/evolution_nationale_temperatures.png` | Anomalies annuelles 1900–2025 et tendances 1900–2025 / 1950–2025. |
 | `figures/evolution_acceleration_temperatures.png` | Anomalies, moyenne glissante 20 ans, moyennes par périodes de 25 ans et tendance glissante 20 ans. |
