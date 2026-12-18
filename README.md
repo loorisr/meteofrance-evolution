@@ -108,4 +108,8 @@ python3 scripts/05_build_html.py              # carte interactive (après 07, 09
 python3 scripts/11_animation_export.py        # GIF + MP4 de l'animation 1900–2025
 ```
 
-Dépendances : Python 3.12, ffmpeg et les paquets de `requirements.txt`. Source : Météo-France / meteo.data.gouv.fr, Licence Ouverte / Etalab.
+Dépendances : Python 3.12, ffmpeg et les paquets de `requirements.txt`.
+
+## Licence
+
+Code sous licence [MIT](LICENSE). Données : Météo-France / meteo.data.gouv.fr, Licence Ouverte / Etalab.

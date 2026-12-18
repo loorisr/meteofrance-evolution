@@ -4,6 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Évolution des températures en France · 1900–2025</title>
+<meta name="description" content="Carte interactive du réchauffement en France métropolitaine depuis 1900 : +1,9 °C, saisons, extrêmes, chauffage et climatisation, d'après les données de Météo-France.">
+<link rel="canonical" href="https://loorisr.github.io/meteofrance-evolution/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231e293b'/%3E%3Cpath d='M6 19h4v7H6z' fill='%2367a9cf'/%3E%3Cpath d='M14 13h4v13h-4z' fill='%23fdae61'/%3E%3Cpath d='M22 6h4v20h-4z' fill='%23d73027'/%3E%3C/svg%3E">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:url" content="https://loorisr.github.io/meteofrance-evolution/">
+<meta property="og:title" content="Évolution des températures en France · 1900–2025">
+<meta property="og:description" content="Carte interactive du réchauffement en France métropolitaine depuis 1900 : +1,9 °C, saisons, extrêmes, chauffage et climatisation, d'après les données de Météo-France.">
+<meta property="og:image" content="https://loorisr.github.io/meteofrance-evolution/figures/evolution_nationale_temperatures.png">
+<meta property="og:image:width" content="2040">
+<meta property="og:image:height" content="1156">
+<meta property="og:image:alt" content="Écart annuel de la température moyenne en France à la normale 1961–1990, de 1900 à 2025">
+<meta name="twitter:card" content="summary_large_image">
 <style>
 :root{
   --paper:#f7f4ee; --card:#fffdf9; --ink:#1e293b; --muted:#5b6877; --line:#e6dfd3;
@@ -452,7 +465,9 @@ let mode = "trend";
 let year = YEAR_MAX;
 let animVisited = false;
 let playing = false;
-let showStations = true;
+let showStations = true, stationsPref = true;
+// sur mobile, les ~2 400 postes masquent la carte des périodes : réglage séparé, masqué par défaut
+let periodStationsPref = matchMedia("(max-width:720px)").matches ? false : null;
 let hoverStation = -1;
 let hoverChart = -1;
 let periodIdx = DATA.periods.length - 1;
@@ -1068,6 +1083,8 @@ function updateTabs(){
 function setMode(m, opts={}){
   if(m === mode && !opts.force) return;
   mode = m;
+  showStations = m === "period" ? periodStationsPref ?? stationsPref : stationsPref;
+  $("showStations").checked = showStations;
   updateTabs();
   hoverStation = -1; tooltip.style.display = "none"; mapContainer.classList.remove("hovering");
   stopPlay();
@@ -1087,7 +1104,11 @@ tabButtons.forEach(b => b.addEventListener("click", () => {
   if(m === "layer"){ layerIdx = b.dataset.group ? climIdx : 0; updateLayerButtons(); }
   setMode(m, {force: true, autoplay: m === "anomaly", restart: m === "anomaly"});
 }));
-$("showStations").addEventListener("change", e => { showStations = e.target.checked; drawMap(); });
+$("showStations").addEventListener("change", e => {
+  showStations = e.target.checked;
+  if(mode === "period" && periodStationsPref !== null) periodStationsPref = showStations; else stationsPref = showStations;
+  drawMap();
+});
 
 document.addEventListener("keydown", e => {
   const tag = (e.target && e.target.tagName) || "";
