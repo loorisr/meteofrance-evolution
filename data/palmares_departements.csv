@@ -1,0 +1,96 @@
+code_dept,departement,region,n_stations,tendance_1950_2025,ic95_bas,ic95_haut,anomalie_2000_2024,acceleration,rang
+74,Haute-Savoie,Auvergne-Rhône-Alpes,9,0.369,0.262,0.496,1.72,0.141,1
+67,Bas-Rhin,Grand Est,2,0.366,0.265,0.493,1.73,0.134,2
+68,Haut-Rhin,Grand Est,5,0.358,0.254,0.478,1.67,0.12,3
+57,Moselle,Grand Est,2,0.354,0.253,0.473,1.68,0.127,4
+01,Ain,Auvergne-Rhône-Alpes,2,0.352,0.236,0.5,1.72,0.128,5
+90,Territoire de Belfort,Bourgogne-Franche-Comté,1,0.346,0.242,0.469,1.64,0.116,6
+88,Vosges,Grand Est,0,0.345,0.24,0.468,1.65,0.124,7
+73,Savoie,Auvergne-Rhône-Alpes,11,0.342,0.234,0.47,1.59,0.15,8
+54,Meurthe-et-Moselle,Grand Est,2,0.34,0.238,0.462,1.63,0.127,9
+81,Tarn,Occitanie,2,0.338,0.263,0.439,1.46,0.113,10
+25,Doubs,Bourgogne-Franche-Comté,8,0.336,0.23,0.46,1.61,0.119,11
+70,Haute-Saône,Bourgogne-Franche-Comté,5,0.336,0.23,0.46,1.61,0.12,12
+39,Jura,Bourgogne-Franche-Comté,2,0.335,0.216,0.475,1.66,0.131,13
+69,Rhône,Auvergne-Rhône-Alpes,6,0.335,0.22,0.476,1.63,0.131,14
+43,Haute-Loire,Auvergne-Rhône-Alpes,2,0.328,0.224,0.456,1.55,0.138,15
+23,Creuse,Nouvelle-Aquitaine,2,0.327,0.235,0.433,1.49,0.103,16
+15,Cantal,Auvergne-Rhône-Alpes,2,0.327,0.229,0.448,1.51,0.119,17
+12,Aveyron,Occitanie,2,0.326,0.243,0.436,1.47,0.093,18
+31,Haute-Garonne,Occitanie,4,0.326,0.245,0.427,1.39,0.108,19
+63,Puy-de-Dôme,Auvergne-Rhône-Alpes,4,0.324,0.223,0.44,1.5,0.121,20
+42,Loire,Auvergne-Rhône-Alpes,8,0.324,0.216,0.453,1.56,0.129,21
+48,Lozère,Occitanie,3,0.324,0.23,0.449,1.53,0.117,22
+87,Haute-Vienne,Nouvelle-Aquitaine,2,0.324,0.237,0.427,1.43,0.084,23
+38,Isère,Auvergne-Rhône-Alpes,9,0.323,0.215,0.454,1.53,0.148,24
+46,Lot,Occitanie,1,0.323,0.245,0.43,1.41,0.069,25
+82,Tarn-et-Garonne,Occitanie,1,0.322,0.246,0.419,1.39,0.087,26
+07,Ardèche,Auvergne-Rhône-Alpes,10,0.322,0.219,0.461,1.58,0.131,27
+32,Gers,Occitanie,1,0.319,0.237,0.413,1.37,0.11,28
+75,Paris,Île-de-France,1,0.319,0.23,0.422,1.46,0.087,29
+92,Hauts-de-Seine,Île-de-France,0,0.319,0.23,0.422,1.46,0.087,30
+93,Seine-Saint-Denis,Île-de-France,0,0.318,0.229,0.421,1.46,0.087,31
+95,Val-d'Oise,Île-de-France,2,0.317,0.228,0.421,1.46,0.088,32
+94,Val-de-Marne,Île-de-France,1,0.317,0.228,0.42,1.46,0.088,33
+33,Gironde,Nouvelle-Aquitaine,7,0.316,0.233,0.42,1.4,0.092,34
+59,Nord,Hauts-de-France,4,0.315,0.217,0.429,1.52,0.124,35
+34,Hérault,Occitanie,3,0.314,0.228,0.438,1.49,0.117,36
+91,Essonne,Île-de-France,4,0.314,0.221,0.419,1.44,0.09,37
+71,Saône-et-Loire,Bourgogne-Franche-Comté,5,0.313,0.198,0.457,1.59,0.128,38
+19,Corrèze,Nouvelle-Aquitaine,6,0.313,0.219,0.421,1.39,0.099,39
+78,Yvelines,Île-de-France,3,0.313,0.222,0.418,1.45,0.09,40
+60,Oise,Hauts-de-France,4,0.313,0.22,0.422,1.48,0.092,41
+24,Dordogne,Nouvelle-Aquitaine,1,0.312,0.227,0.418,1.36,0.081,42
+55,Meuse,Grand Est,1,0.312,0.214,0.433,1.53,0.116,43
+16,Charente,Nouvelle-Aquitaine,1,0.311,0.219,0.418,1.39,0.087,44
+30,Gard,Occitanie,9,0.311,0.223,0.434,1.49,0.106,45
+03,Allier,Auvergne-Rhône-Alpes,8,0.311,0.206,0.442,1.51,0.127,46
+26,Drôme,Auvergne-Rhône-Alpes,9,0.31,0.206,0.448,1.51,0.124,47
+02,Aisne,Hauts-de-France,2,0.31,0.211,0.424,1.5,0.116,48
+13,Bouches-du-Rhône,Provence-Alpes-Côte d'Azur,7,0.309,0.218,0.42,1.45,0.105,49
+27,Eure,Normandie,3,0.309,0.218,0.417,1.44,0.093,50
+47,Lot-et-Garonne,Nouvelle-Aquitaine,4,0.308,0.225,0.415,1.37,0.095,51
+76,Seine-Maritime,Normandie,4,0.308,0.217,0.417,1.47,0.101,52
+52,Haute-Marne,Grand Est,4,0.307,0.205,0.432,1.51,0.118,53
+65,Hautes-Pyrénées,Occitanie,4,0.306,0.224,0.411,1.31,0.101,54
+89,Yonne,Bourgogne-Franche-Comté,4,0.306,0.212,0.428,1.45,0.074,55
+21,Côte-d'Or,Bourgogne-Franche-Comté,4,0.306,0.203,0.433,1.5,0.122,56
+45,Loiret,Centre-Val de Loire,2,0.305,0.207,0.424,1.44,0.098,57
+77,Seine-et-Marne,Île-de-France,1,0.304,0.209,0.415,1.45,0.102,58
+08,Ardennes,Grand Est,2,0.304,0.205,0.426,1.49,0.131,59
+58,Nièvre,Bourgogne-Franche-Comté,2,0.303,0.196,0.441,1.51,0.138,60
+51,Marne,Grand Est,2,0.302,0.202,0.419,1.47,0.138,61
+83,Var,Provence-Alpes-Côte d'Azur,6,0.302,0.214,0.409,1.43,0.124,62
+86,Vienne,Nouvelle-Aquitaine,1,0.3,0.198,0.423,1.41,0.113,63
+36,Indre,Centre-Val de Loire,5,0.3,0.191,0.432,1.5,0.127,64
+10,Aube,Grand Est,3,0.299,0.197,0.427,1.45,0.115,65
+80,Somme,Hauts-de-France,1,0.299,0.195,0.419,1.48,0.117,66
+11,Aude,Occitanie,5,0.299,0.21,0.422,1.4,0.124,67
+18,Cher,Centre-Val de Loire,6,0.298,0.184,0.438,1.5,0.142,68
+28,Eure-et-Loir,Centre-Val de Loire,5,0.297,0.2,0.408,1.4,0.101,69
+17,Charente-Maritime,Nouvelle-Aquitaine,6,0.297,0.205,0.405,1.35,0.092,70
+79,Deux-Sèvres,Nouvelle-Aquitaine,3,0.297,0.203,0.408,1.37,0.101,71
+37,Indre-et-Loire,Centre-Val de Loire,1,0.296,0.192,0.413,1.4,0.113,72
+49,Maine-et-Loire,Pays de la Loire,5,0.295,0.2,0.399,1.34,0.101,73
+41,Loir-et-Cher,Centre-Val de Loire,2,0.295,0.199,0.407,1.4,0.113,74
+85,Vendée,Pays de la Loire,5,0.295,0.207,0.391,1.32,0.093,75
+84,Vaucluse,Provence-Alpes-Côte d'Azur,3,0.294,0.197,0.425,1.44,0.096,76
+62,Pas-de-Calais,Hauts-de-France,4,0.294,0.191,0.415,1.47,0.121,77
+72,Sarthe,Pays de la Loire,3,0.293,0.193,0.401,1.37,0.111,78
+05,Hautes-Alpes,Provence-Alpes-Côte d'Azur,8,0.292,0.186,0.423,1.41,0.139,79
+64,Pyrénées-Atlantiques,Nouvelle-Aquitaine,8,0.291,0.207,0.394,1.3,0.083,80
+40,Landes,Nouvelle-Aquitaine,4,0.291,0.207,0.401,1.34,0.089,81
+14,Calvados,Normandie,2,0.29,0.198,0.388,1.33,0.086,82
+61,Orne,Normandie,2,0.288,0.187,0.399,1.38,0.105,83
+09,Ariège,Occitanie,2,0.283,0.189,0.416,1.36,0.11,84
+44,Loire-Atlantique,Pays de la Loire,4,0.281,0.194,0.374,1.24,0.081,85
+04,Alpes-de-Haute-Provence,Provence-Alpes-Côte d'Azur,2,0.273,0.172,0.401,1.36,0.134,86
+06,Alpes-Maritimes,Provence-Alpes-Côte d'Azur,6,0.271,0.163,0.403,1.38,0.168,87
+22,Côtes-d'Armor,Bretagne,4,0.271,0.186,0.349,1.2,0.096,88
+20,Corse,Corse,8,0.269,0.187,0.368,1.26,0.113,89
+53,Mayenne,Pays de la Loire,3,0.267,0.167,0.377,1.31,0.124,90
+56,Morbihan,Bretagne,5,0.265,0.182,0.35,1.19,0.077,91
+50,Manche,Normandie,2,0.261,0.17,0.354,1.23,0.077,92
+35,Ille-et-Vilaine,Bretagne,2,0.26,0.167,0.359,1.23,0.084,93
+66,Pyrénées-Orientales,Occitanie,2,0.258,0.163,0.391,1.31,0.124,94
+29,Finistère,Bretagne,5,0.242,0.159,0.328,1.1,0.082,95

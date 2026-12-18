@@ -1,0 +1,5 @@
+indicateur,notre_serie,reference_meteo_france,ecart,commentaire
+Anomalie moyenne 2015–2024 vs normale 1961–1990 (°C),1.93,1.9,0.03,"Météo-France / ministère : +1,9 °C sur 2015–2024 par rapport à 1961–1990"
+Tendance 1959–2021 (°C par décennie),0.32,0.3,0.02,"Météo-France : environ +0,3 °C par décennie sur 1959–2021"
+"Écart 2015–2024 vs début du XXe siècle (1900–1924, °C)",2.15,2.2,-0.05,"Météo-France : +2,2 °C par rapport au début du XXe siècle"
+"Réchauffement total 1900–2025 (tendance linéaire × 125 ans, °C)",1.89,1.7,0.19,"Météo-France annonce +1,7 °C depuis 1900 (méthode et période légèrement différentes)"

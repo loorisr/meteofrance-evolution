@@ -1,0 +1,4 @@
+__pycache__/
+*.log
+# intermédiaires régénérés par scripts/ (~290 Mo)
+work/

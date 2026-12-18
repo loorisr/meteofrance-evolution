@@ -1,0 +1,1430 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Évolution des températures en France · 1900–2025</title>
+<style>
+:root{
+  --paper:#f7f4ee; --card:#fffdf9; --ink:#1e293b; --muted:#5b6877; --line:#e6dfd3;
+  --accent:#a23b22; --accent-dark:#7f2b17; --ocean:#e8eef2; --blue:#2166ac; --red:#b3261e;
+  --shadow:0 10px 30px rgba(30,41,59,.07), 0 1px 2px rgba(30,41,59,.05);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--paper); color:var(--ink);
+  font-family:"Inter","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  -webkit-font-smoothing:antialiased; line-height:1.45;
+}
+a{color:var(--accent)}
+.wrap{max-width:1480px;margin:0 auto;padding:26px 26px 18px}
+header.top{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;margin-bottom:20px;flex-wrap:wrap}
+.eyebrow{font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin-bottom:8px}
+h1{font-size:clamp(26px,3vw,40px);line-height:1.05;letter-spacing:-.025em;margin:0 0 8px;font-weight:800}
+.subtitle{color:var(--muted);font-size:14px;margin:0;max-width:760px}
+.headline-badge{
+  background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 18px;box-shadow:var(--shadow);
+  display:flex;align-items:baseline;gap:12px;white-space:nowrap;
+}
+.headline-badge .big{font-size:30px;font-weight:800;color:var(--accent);letter-spacing:-.02em}
+.headline-badge .lab{font-size:12px;color:var(--muted);line-height:1.3;max-width:150px;white-space:normal}
+main{display:grid;grid-template-columns:minmax(0,1.62fr) minmax(340px,.88fr);gap:20px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}
+.map-panel{padding:14px 14px 12px;overflow:hidden}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:2px 4px 12px;flex-wrap:wrap}
+.tabs{display:inline-flex;background:#f0ebe2;border-radius:10px;padding:3px;gap:2px;flex-wrap:wrap}
+.tabs button{
+  border:0;background:transparent;padding:8px 11px;border-radius:8px;cursor:pointer;
+  font:inherit;font-size:12.5px;font-weight:600;color:#4b5765;transition:all .16s ease;white-space:nowrap;
+}
+.tabs button:hover{color:var(--ink)}
+.tabs button.active{background:var(--ink);color:#fff;box-shadow:0 2px 6px rgba(15,23,42,.18)}
+.tabs button:focus-visible,.switch input:focus-visible+.track,button:focus-visible,input:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
+.switch{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);cursor:pointer;user-select:none;padding-right:4px}
+.switch input{position:absolute;opacity:0;width:1px;height:1px}
+.switch .track{width:34px;height:20px;border-radius:99px;background:#d8d2c7;position:relative;transition:background .15s;flex:none}
+.switch .track::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:transform .15s}
+.switch input:checked+.track{background:var(--accent)}
+.switch input:checked+.track::after{transform:translateX(14px)}
+.map-container{position:relative;width:100%;border-radius:12px;overflow:hidden;background:var(--ocean);user-select:none;touch-action:manipulation}
+#mapCanvas{display:block;width:100%;height:100%;cursor:default}
+.map-container.hovering #mapCanvas{cursor:pointer}
+.loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(232,238,242,.92);font-size:13px;color:var(--muted);font-weight:600;z-index:5;transition:opacity .25s}
+.loading.hidden{opacity:0;pointer-events:none}
+.map-caption{
+  position:absolute;left:12px;bottom:10px;max-width:min(520px,calc(100% - 24px));
+  background:rgba(255,253,249,.9);backdrop-filter:blur(4px);border:1px solid rgba(230,223,211,.9);
+  border-radius:9px;padding:6px 10px;font-size:11px;line-height:1.35;color:#3d4a59;pointer-events:none;
+}
+.year-badge{
+  position:absolute;top:12px;right:12px;display:none;align-items:center;gap:10px;
+  background:rgba(255,253,249,.93);backdrop-filter:blur(4px);border:1px solid var(--line);border-radius:12px;
+  padding:7px 13px;box-shadow:0 4px 14px rgba(30,41,59,.1);pointer-events:none;
+}
+.year-badge .y{font-size:27px;font-weight:800;letter-spacing:-.02em;line-height:1;font-variant-numeric:tabular-nums}
+.year-badge .v{font-size:16px;font-weight:800;line-height:1;white-space:nowrap}
+.year-badge .vs{font-size:10px;color:var(--muted);line-height:1.25;text-align:left}
+.legend{padding:12px 6px 2px}
+.legend-title{font-size:12px;font-weight:700;color:var(--ink);margin-bottom:6px}
+.legend-bar{height:13px;border-radius:7px;border:1px solid rgba(30,41,59,.12);box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
+.legend-ticks{position:relative;height:19px;margin-top:4px;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+.legend-ticks .tick{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}
+.legend-ticks .tick.first{transform:none}
+.legend-ticks .tick.last{transform:translateX(-100%)}
+.anim-controls{display:none;align-items:center;gap:12px;padding:8px 6px 2px}
+.period-controls{display:none;gap:6px;flex-wrap:wrap;padding:9px 6px 2px}
+.period-btn{border:1px solid var(--line);background:#f4efe6;border-radius:9px;padding:6px 11px;font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px;min-width:88px;transition:all .14s ease}
+.period-btn b{font-size:12.5px;font-weight:700;color:#3c4958}
+.period-btn small{font-size:10.5px;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums}
+.period-btn:hover{border-color:#c9bfae}
+.period-btn.active{background:var(--ink);border-color:var(--ink)}
+.period-btn.active b{color:#fff}
+.period-btn.active small{color:#cbd5e1}
+.layer-controls{display:none;gap:10px 16px;flex-wrap:wrap;padding:9px 6px 2px;align-items:flex-start}
+.layer-group{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.layer-group-label{font-size:9.5px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-right:2px}
+.layer-btn{border:1px solid var(--line);background:#f4efe6;border-radius:8px;padding:5px 9px;font:inherit;font-size:11.5px;font-weight:700;color:#3c4958;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px;line-height:1.25;transition:all .14s ease}
+.layer-btn small{font-size:9.3px;color:var(--muted);font-weight:600;font-variant-numeric:tabular-nums}
+.layer-btn:hover{border-color:#c9bfae}
+.layer-btn.active{background:var(--ink);border-color:var(--ink);color:#fff}
+.layer-btn.active small{color:#cbd5e1}
+.station-panel{position:absolute;left:12px;top:12px;width:min(325px,calc(100% - 24px));background:rgba(255,253,249,.96);backdrop-filter:blur(5px);border:1px solid var(--line);border-radius:12px;padding:10px 12px 9px;box-shadow:0 10px 28px rgba(30,41,59,.17);display:none;z-index:16}
+.station-panel.open{display:block}
+.sp-close{position:absolute;top:6px;right:8px;border:0;background:transparent;font-size:20px;line-height:1;color:var(--muted);cursor:pointer;padding:2px 5px;border-radius:6px}
+.sp-close:hover{background:#f0ebe2;color:var(--ink)}
+.sp-title{font-size:13px;font-weight:800;letter-spacing:-.01em;padding-right:22px;line-height:1.25}
+.sp-sub{font-size:10.5px;color:var(--muted);margin-top:1px}
+#spCanvas{display:block;width:100%;height:128px;margin-top:5px;cursor:default}
+.sp-stats{font-size:10.3px;color:#465466;line-height:1.4;margin-top:4px}
+.sp-stats b{color:var(--ink)}
+.sp-hint{font-size:9.5px;color:var(--muted);margin-top:4px;line-height:1.35}
+.palmares{margin-top:8px}
+.pal-row{display:grid;grid-template-columns:18px minmax(0,1fr) auto;align-items:center;gap:6px;padding:4px 0;border-bottom:1px dashed #ece6da;font-size:11.4px}
+.pal-row:last-child{border-bottom:0}
+.pal-rank{color:var(--muted);font-size:10px;font-weight:700;text-align:right}
+.pal-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#334155}
+.pal-val{font-variant-numeric:tabular-nums;font-weight:700;color:var(--ink);white-space:nowrap}
+.pal-val small{font-weight:500;color:var(--muted);font-size:9.8px}
+.play-btn{
+  width:38px;height:38px;border-radius:50%;border:0;background:var(--ink);color:#fff;cursor:pointer;
+  font-size:14px;display:inline-flex;align-items:center;justify-content:center;flex:none;transition:transform .12s,background .12s;
+}
+.play-btn:hover{background:var(--accent);transform:scale(1.04)}
+input[type=range]{-webkit-appearance:none;appearance:none;flex:1;height:6px;border-radius:99px;background:linear-gradient(90deg,#2166ac,#f7f7f7,#d73027);outline:none;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:20px;height:20px;border-radius:50%;background:#fff;border:3px solid var(--ink);box-shadow:0 2px 6px rgba(0,0,0,.25);cursor:grab}
+input[type=range]::-moz-range-thumb{width:15px;height:15px;border-radius:50%;background:#fff;border:3px solid var(--ink);box-shadow:0 2px 6px rgba(0,0,0,.25);cursor:grab}
+.year-readout{font-size:12px;color:var(--muted);min-width:78px;text-align:right;font-variant-numeric:tabular-nums}
+.year-readout b{font-size:15px;color:var(--ink)}
+.side{display:flex;flex-direction:column;gap:16px;min-width:0}
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:13px 15px 12px;box-shadow:var(--shadow)}
+.stat .val{font-size:25px;font-weight:800;letter-spacing:-.02em;line-height:1.1;color:var(--ink);font-variant-numeric:tabular-nums}
+.stat .val.accent{color:var(--accent)}
+.stat .lab{font-size:11.5px;color:var(--muted);margin-top:4px;line-height:1.35}
+.chart-card{padding:15px 16px 13px}
+.chart-card h2,.method h2{font-size:14.5px;margin:0;font-weight:800;letter-spacing:-.01em}
+.sub2{font-size:11.5px;color:var(--muted);margin:3px 0 10px}
+.chart-wrap{position:relative;width:100%;height:300px}
+#chartCanvas{display:block;width:100%;height:100%;cursor:crosshair}
+.roll-head{margin-top:12px;padding-top:10px;border-top:1px solid var(--line);font-size:12px;font-weight:700;color:var(--ink)}
+.roll-head span{font-weight:500;color:var(--muted)}
+.roll-wrap{position:relative;width:100%;height:135px;margin-top:4px}
+#rollCanvas{display:block;width:100%;height:100%}
+.hint{font-size:11px;color:var(--muted);margin:8px 0 0;line-height:1.4}
+.method{padding:15px 16px 14px}
+.method ul{margin:9px 0 0;padding:0 0 0 16px;color:#3c4958;font-size:11.6px;line-height:1.5}
+.method li{margin-bottom:5px}
+.method li:last-child{margin-bottom:0}
+.tooltip{
+  position:absolute;z-index:20;display:none;pointer-events:none;max-width:270px;
+  background:rgba(15,23,42,.95);color:#f8fafc;border-radius:10px;padding:9px 11px;font-size:11.5px;line-height:1.4;
+  box-shadow:0 10px 26px rgba(15,23,42,.32);
+}
+.tooltip .tt{font-weight:800;font-size:12.5px;margin-bottom:1px}
+.tooltip .ts{color:#cbd5e1;font-size:10.5px;margin-bottom:5px}
+.tooltip .row{display:flex;justify-content:space-between;gap:14px;margin-top:2px}
+.tooltip .row span{color:#cbd5e1}
+.tooltip .row b{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tooltip .foot{color:#94a3b8;font-size:10px;margin-top:5px;border-top:1px solid rgba(148,163,184,.25);padding-top:4px}
+.tooltip .hintx{color:#cbd5e1;font-size:10.5px;margin-top:4px}
+footer.foot{margin-top:18px;padding:14px 4px 4px;color:#6b7785;font-size:11px;line-height:1.55;border-top:1px solid var(--line)}
+footer.foot b{color:#4b5765}
+@media (max-width:1080px){
+  main{grid-template-columns:1fr}
+  .side{display:grid;grid-template-columns:1fr 1fr;align-items:start}
+  .stats-grid{grid-column:1 / -1;grid-template-columns:repeat(4,1fr)}
+  .method{grid-column:1 / -1}
+}
+@media (max-width:720px){
+  .wrap{padding:16px 12px 12px}
+  .side{display:flex}
+  .stats-grid{grid-template-columns:1fr 1fr}
+  .headline-badge{display:none}
+  .tabs button{padding:7px 10px;font-size:12px}
+  .map-panel{padding:10px 10px 8px}
+  .map-caption{position:static;max-width:none;margin:8px 2px 0;background:transparent;border:0;padding:0;font-size:10.5px}
+  .year-badge{top:8px;right:8px;padding:5px 9px}
+  .year-badge .y{font-size:21px}
+  .year-badge .v{font-size:14px}
+  .year-readout{min-width:64px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <div class="eyebrow">Météo-France · Données climatologiques de base – quotidiennes · meteo.data.gouv.fr</div>
+      <h1>Évolution des températures en France</h1>
+      <p class="subtitle">Tendance et anomalies annuelles des températures moyennes, 1900–2025 · France métropolitaine · température journalière = (TN + TX) / 2</p>
+    </div>
+    <div class="headline-badge" aria-label="Réchauffement moyen depuis 1900">
+      <span class="big" id="headlineVal">+1,9 °C</span>
+      <span class="lab">de réchauffement depuis 1900<br>(tendance linéaire)</span>
+    </div>
+  </header>
+
+  <main>
+    <section class="card map-panel" aria-label="Carte interactive">
+      <div class="toolbar">
+        <div class="tabs" role="tablist" aria-label="Choix de la couche">
+          <button role="tab" data-mode="trend" class="active" aria-selected="true">Tendance 1950–2025</button>
+          <button role="tab" data-mode="anomaly" aria-selected="false">Animation 1900–2025</button>
+          <button role="tab" data-mode="period" aria-selected="false">Périodes 25 ans</button>
+          <button role="tab" data-mode="accel" aria-selected="false">Accélération</button>
+          <button role="tab" data-mode="layer" aria-selected="false">Saisons &amp; indicateurs</button>
+          <button role="tab" data-mode="delta" aria-selected="false">Écart des normales</button>
+          <button role="tab" data-mode="dju" aria-selected="false">Chauffage (DJU 18)</button>
+        </div>
+        <label class="switch" title="Afficher ou masquer les postes météorologiques">
+          <input type="checkbox" id="showStations" checked>
+          <span class="track"></span>
+          <span>Stations</span>
+        </label>
+      </div>
+
+      <div class="map-container" id="mapContainer">
+        <canvas id="mapCanvas" aria-label="Carte de France de l'évolution des températures"></canvas>
+        <div class="loading" id="loading">Chargement de la carte…</div>
+        <div class="map-caption" id="mapCaption"></div>
+        <div class="year-badge" id="yearBadge">
+          <span class="y" id="yearNum">1900</span>
+          <span class="vs" id="yearVs">anomalie<br>annuelle</span>
+          <span class="v" id="yearVal">−0,3 °C</span>
+        </div>
+        <div class="tooltip" id="tooltip"></div>
+        <div class="station-panel" id="stationPanel" aria-live="polite">
+          <button class="sp-close" id="spClose" aria-label="Fermer la série de la station" title="Fermer">×</button>
+          <div class="sp-title" id="spTitle"></div>
+          <div class="sp-sub" id="spSub"></div>
+          <canvas id="spCanvas" aria-label="Série annuelle de la station sélectionnée"></canvas>
+          <div class="sp-stats" id="spStats"></div>
+          <div class="sp-hint">Cliquez sur une autre station pour changer · cliquez à nouveau ou sur × pour fermer.</div>
+        </div>
+      </div>
+
+      <div class="legend">
+        <div class="legend-title" id="legendTitle"></div>
+        <div class="legend-bar" id="legendBar"></div>
+        <div class="legend-ticks" id="legendTicks"></div>
+      </div>
+
+      <div class="anim-controls" id="animControls">
+        <button class="play-btn" id="playBtn" aria-label="Lecture de l'animation" title="Lecture / pause (espace)">▶</button>
+        <input type="range" id="yearSlider" min="1900" max="2025" step="1" value="1900" aria-label="Année affichée">
+        <div class="year-readout"><b id="sliderYear">1900</b></div>
+      </div>
+      <div class="period-controls" id="periodControls" aria-label="Choix de la période de 25 ans"></div>
+      <div class="layer-controls" id="layerControls" aria-label="Choix de la couche saisonnière ou extrême"></div>
+    </section>
+
+    <aside class="side">
+      <div class="stats-grid">
+        <div class="stat">
+          <div class="val accent" id="statTotal">+2,3 °C</div>
+          <div class="lab">de réchauffement depuis 1950 (tendance linéaire)</div>
+        </div>
+        <div class="stat">
+          <div class="val" id="statSlope">+0,31 °C</div>
+          <div class="lab" id="statSlopeLab">par décennie depuis 1950 (contre +0,15 °C sur 1900–2025)</div>
+        </div>
+        <div class="stat">
+          <div class="val" id="statYear">2022</div>
+          <div class="lab" id="statYearLab">année la plus chaude (+2,7 °C vs normale 1961–1990)</div>
+        </div>
+        <div class="stat">
+          <div class="val" id="statStations">3 457</div>
+          <div class="lab" id="statStationsLab">postes analysés depuis 1900 · 318 stations pour la carte de tendance</div>
+        </div>
+      </div>
+
+      <section class="card chart-card" aria-label="Graphique de l'anomalie annuelle">
+        <h2>Anomalie annuelle de la température en France</h2>
+        <div class="sub2">Écart à la normale 1961–1990 (°C) · moyenne spatiale interpolée · 1900–2025</div>
+        <div class="chart-wrap" id="chartWrap">
+          <canvas id="chartCanvas" aria-label="Histogramme des anomalies annuelles"></canvas>
+          <div class="tooltip" id="chartTooltip"></div>
+        </div>
+        <p class="hint">Survolez le graphique pour explorer une année. Cliquez sur une barre pour l'afficher sur la carte.</p>
+        <div class="roll-head">Tendance glissante sur 20 ans <span>· pente linéaire des 20 années précédentes (°C par décennie)</span></div>
+        <div class="roll-wrap" id="rollWrap"><canvas id="rollCanvas" aria-label="Tendance glissante sur 20 ans"></canvas></div>
+        <p class="hint">La courbe monte lorsque le réchauffement s'accélère : c'est une lecture lissée de la dérivée seconde.</p>
+      </section>
+
+      <section class="card chart-card" aria-label="Graphique des DJU 18 par saison de chauffe">
+        <h2>DJU 18 pendant la période de chauffe</h2>
+        <div class="sub2">Du 1er octobre au 20 mai · écart à la moyenne 1965–1995 · moyenne spatiale interpolée</div>
+        <div class="chart-wrap" id="djuWrap" style="height:190px">
+          <canvas id="djuCanvas" style="display:block;width:100%;height:100%" aria-label="Écart de DJU 18 par saison de chauffe, 1965/66 à 2024/25"></canvas>
+          <div class="tooltip" id="djuTooltip"></div>
+        </div>
+        <p class="hint" id="djuHint"></p>
+      </section>
+
+      <section class="card chart-card" aria-label="Degrés-jours de climatisation">
+        <h2>Degrés-jours de climatisation</h2>
+        <div class="sub2">Base 21 °C, du 1er mai au 30 septembre · écart à la moyenne 1966–1995 · moyenne spatiale interpolée</div>
+        <div class="chart-wrap" id="climWrap" style="height:190px">
+          <canvas id="climCanvas" style="display:block;width:100%;height:100%" aria-label="Écart annuel des degrés-jours de climatisation, 1966 à 2025"></canvas>
+          <div class="tooltip" id="climTooltip"></div>
+        </div>
+        <p class="hint" id="climHint"></p>
+      </section>
+
+      <section class="card chart-card" aria-label="Durée sans gel">
+        <h2>Durée sans gel</h2>
+        <div class="sub2">De la dernière gelée de printemps à la première d'automne (TN &lt; 0 °C) · écart à 1966–1995</div>
+        <div class="chart-wrap" id="gelWrap" style="height:190px">
+          <canvas id="gelCanvas" style="display:block;width:100%;height:100%" aria-label="Écart annuel de la durée sans gel, 1966 à 2025"></canvas>
+          <div class="tooltip" id="gelTooltip"></div>
+        </div>
+        <p class="hint" id="gelHint"></p>
+      </section>
+
+      <section class="card method" aria-label="Palmarès régional">
+        <h2>Palmarès régional (1950–2025)</h2>
+        <div class="sub2" style="margin-top:3px">Tendance interpolée (°C par décennie) et IC 95 % bootstrap par blocs</div>
+        <div class="palmares" id="palmaresTable"></div>
+        <p class="hint">Les intervalles de confiance se recouvrent en partie : le classement est indicatif. Tableaux complets dans <code>data/palmares_regions.csv</code> et <code>data/palmares_departements.csv</code>.</p>
+      </section>
+
+      <section class="card method" aria-label="Méthodologie">
+        <h2>Méthode &amp; lecture</h2>
+        <ul>
+          <li><b>Source</b> : Météo-France, « Données climatologiques de base – quotidiennes » (fichiers RR-T-Vent, périodes avant 1949, 1950–2024 et 2025–2026), via meteo.data.gouv.fr.</li>
+          <li><b>Température</b> : moyenne journalière (TN + TX) / 2, codes qualité 0, 1 et 9 retenus ; année complète si ≥ 330 jours valides et 12 mois. 2026, incomplète, est exclue.</li>
+          <li><b>Carte de tendance 1950–2025</b> : stations ayant ≥ 50 années complètes entre 1950 et 2025 (début ≤ 1965, fin ≥ 2020), sans rupture nette ; pente linéaire par station puis lissage spatial.</li>
+          <li><b>Périodes de 25 ans</b> : anomalie moyenne par station sur chaque période (≥ 8 années complètes) puis interpolation : 1900–1924, 1925–1949, 1950–1974, 1975–1999, 2000–2024.</li>
+          <li><b>Accélération</b> : dérivée seconde de la température, soit 2 × le coefficient quadratique d'un ajustement 1950–2025 par station, en °C par décennie². Le graphique « tendance glissante sur 20 ans » en donne une lecture temporelle lissée.</li>
+          <li><b>Saisons, jour/nuit &amp; extrêmes</b> : tendances 1950–2025 par station (≥ 45 années ou saisons valides, stations à rupture nette écartées) puis lissage spatial adaptatif. Hiver = décembre (N−1) + janvier-février (N). Extrêmes comptés sur les jours où TN et TX sont valides : gel (TN &lt; 0 °C), nuit tropicale (TN ≥ 20 °C), jour chaud (TX ≥ 30 °C), jour très chaud (TX ≥ 35 °C) — ce dernier est un indicateur simple, distinct de la définition officielle des canicules.</li>
+          <li><b>Validation &amp; homogénéité</b> : la série France est confrontée aux repères publiés Météo-France (+1,93 °C sur 2015–2024 contre +1,9 °C publiés ; +0,32 °C/décennie sur 1959–2021 contre ≈ +0,3 °C) ; IC 95 % de la tendance 1950–2025 : +0,31 °C/décennie [0,22 ; 0,41] (bootstrap par blocs). Chaque station est comparée à ses 12 voisines ; celles qui présentent une rupture nette (saut &gt; 0,5 °C, déplacement ou changement d'instrument probable) sont écartées des cartes de tendance, de degrés-jours et de gelées : <span id="homTxt"></span>. <b>Le détail local reste peu fiable</b> : lire ces cartes à l'échelle régionale.</li>
+          <li><b>DJU 18</b> : cumul quotidien de max(0 ; 18 − (TN + TX) / 2) du 1er octobre au 20 mai ; 30 saisons 1965/66–1994/95 comparées à 1995/96–2024/25, postes ayant ≥ 24 saisons complètes dans chaque période. Moyenne France pondérée par la surface, pas par la population.</li>
+          <li><b>Climatisation</b> : cumul quotidien de max(0 ; (TN + TX) / 2 − 21) du 1er mai au 30 septembre, base 21 °C retenue par le service statistique du ministère (SDES) ; 1966–1995 comparé à 1996–2025.</li>
+          <li><b>Dates de gelée</b> : dernier jour avec TN &lt; 0 °C du 1er janvier au 30 juin, premier du 1er juillet au 31 décembre. Postes où il gèle moins de 8 années sur 10 exclus (littoral, Corse). Zones sans couleur : gel trop rare ou aucune station proche.</li>
+          <li><b>Animation 1900–2025</b> : 3 457 postes = 920 postes de référence (≥ 20 ans sur 1961–1990, normale directe) + 2 537 postes complémentaires (≥ 10 années complètes, ≥ 8 ans de recouvrement, calés sur le champ d'anomalie du réseau de référence). Réseau plus clairsemé avant 1925 (53 postes en 1900, 140 en 1930, 608 en 1960, 1 416 en 2025).</li>
+          <li><b>Interpolation</b> : noyau gaussien de portée adaptée à la densité du réseau (≥ 50 km) ; moyenne « France » pondérée par la surface (cosinus de la latitude). Données non homogénéisées : déplacements de stations et changements de réseau peuvent créer des écarts locaux.</li>
+          <li><b>Astuce</b> : cliquez sur une station de la carte pour afficher sa série annuelle 1900–2025 (panneau en haut à gauche). Les onglets « Périodes 25 ans », « Saisons &amp; indicateurs » et « Animation » proposent leurs propres sélecteurs sous la carte.</li>
+        </ul>
+      </section>
+    </aside>
+  </main>
+
+  <footer class="foot">
+    <b>Source :</b> Météo-France, Données climatologiques de base – quotidiennes (RR-T-Vent), <a href="https://meteo.data.gouv.fr/datasets/donnees-climatologiques-de-base-quotidiennes" target="_blank" rel="noopener">meteo.data.gouv.fr/datasets/donnees-climatologiques-de-base-quotidiennes</a> · Licence Ouverte / Etalab · France métropolitaine (Corse incluse) · Données arrêtées au 13 décembre 2026, analyse sur les années complètes 1900–2025 (2026 exclue).
+  </footer>
+</div>
+
+<script>
+const DATA = __DATA_JSON__;
+</script>
+<script>
+(function(){
+"use strict";
+const TAU = Math.PI * 2;
+const $ = id => document.getElementById(id);
+const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
+const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- helpers ---------- */
+function fmt(v, d=1, sign=false){
+  if(v === null || v === undefined || Number.isNaN(v)) return "—";
+  let s = Number(v).toFixed(d).replace(".", ",");
+  if(sign && v > 0) s = "+" + s;
+  s = s.replace("-", "−");
+  return s;
+}
+function fmtInt(n){ return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, "\u202f"); }
+function hexToRgb(h){ return [parseInt(h.slice(1,3),16), parseInt(h.slice(3,5),16), parseInt(h.slice(5,7),16)]; }
+function buildLut(stops){
+  const cols = stops.map(s => [s[0], hexToRgb(s[1])]);
+  const lut = new Array(256);
+  let j = 0;
+  for(let i=0;i<256;i++){
+    const t = i/255;
+    while(j < cols.length-2 && t > cols[j+1][0]) j++;
+    const [p0,c0] = cols[j], [p1,c1] = cols[j+1];
+    const f = clamp((t-p0)/(p1-p0), 0, 1);
+    const r = Math.round(c0[0]+(c1[0]-c0[0])*f), g = Math.round(c0[1]+(c1[1]-c0[1])*f), b = Math.round(c0[2]+(c1[2]-c0[2])*f);
+    lut[i] = "rgb("+r+","+g+","+b+")";
+  }
+  return lut;
+}
+const CMAP_DEFS = {
+  anom: {range: DATA.ranges.anom, stops: [[0,"#08306b"],[0.14,"#2166ac"],[0.28,"#67a9cf"],[0.40,"#c6dbef"],[0.50,"#f7f7f7"],[0.60,"#fee090"],[0.72,"#fdae61"],[0.85,"#e34a33"],[0.94,"#b30000"],[1,"#67000d"]]},
+  trend: {range: DATA.ranges.trend, stops: [[0,"#fff7bc"],[0.20,"#fee08b"],[0.42,"#fdae61"],[0.62,"#f46d43"],[0.80,"#d73027"],[1,"#7f0000"]]},
+  delta: {range: DATA.ranges.delta, stops: [[0,"#fff7bc"],[0.20,"#fee08b"],[0.42,"#fdae61"],[0.62,"#f46d43"],[0.80,"#d73027"],[1,"#7f0000"]]},
+  accel: {range: DATA.ranges.accel, stops: [[0,"#fff7bc"],[0.20,"#fee08b"],[0.42,"#fdae61"],[0.62,"#f46d43"],[0.80,"#d73027"],[1,"#7f0000"]]},
+  dju: {range: DATA.ranges.dju, stops: [[0,"#fff7bc"],[0.20,"#fee08b"],[0.42,"#fdae61"],[0.62,"#f46d43"],[0.80,"#d73027"],[1,"#7f0000"]]},
+  gel: {range: [-6.5, 0], stops: [[0,"#08306b"],[0.35,"#2171b5"],[0.70,"#6baad6"],[1,"#f7fbff"]]},
+  hot: {range: [0, 8.5], stops: [[0,"#fff5eb"],[0.35,"#fdbb84"],[0.70,"#e34a33"],[1,"#7f0000"]]}
+};
+Object.values(CMAP_DEFS).forEach(c => c.lut = buildLut(c.stops));
+function cmapColor(kind, v){
+  const c = CMAP_DEFS[kind]; const t = clamp((v - c.range[0]) / (c.range[1] - c.range[0]), 0, 1);
+  return c.lut[Math.round(t*255)];
+}
+function layerColor(layer, v){
+  const c = CMAP_DEFS[layer.cmap === "warm" ? "trend" : layer.cmap]; const t = clamp((v - layer.range[0]) / (layer.range[1] - layer.range[0]), 0, 1);
+  return c.lut[Math.round(t*255)];
+}
+
+/* ---------- projection Web Mercator (identique aux images interpolées) ---------- */
+const LON_MIN=-5.6, LON_MAX=10.0, LAT_MIN=41.0, LAT_MAX=51.6;
+const rad = Math.PI/180;
+const MX0 = LON_MIN*rad, MX1 = LON_MAX*rad;
+const mercY = lat => Math.log(Math.tan(Math.PI/4 + lat*rad/2));
+const MY0 = mercY(LAT_MIN), MY1 = mercY(LAT_MAX);
+const XR = MX1 - MX0, YR = MY1 - MY0;
+function projNorm(lon, lat){
+  return [ (lon*rad - MX0)/XR, (MY1 - mercY(lat))/YR ];
+}
+
+/* ---------- données stations ---------- */
+function decodeAnoms(b64){
+  const bin = atob(b64); const out = new Float32Array(bin.length);
+  for(let i=0;i<bin.length;i++){ let v = bin.charCodeAt(i); if(v > 127) v -= 256; out[i] = (v === -128) ? NaN : v/10; }
+  return out;
+}
+const STATIONS = DATA.stations.map(a => ({
+  name: a[0], lat: a[1], lon: a[2], alti: a[3], dept: a[4], first: a[5], last: a[6], ny: a[7],
+  trend: a[8], tStart: a[9], tEnd: a[10], delta: a[11], base: a[12], anom: a[13] ? decodeAnoms(a[13]) : null,
+  primary: a[14] === 1, accel: a[15], dju: a[16], se: a[17] || null
+}));
+const DEPT_NAMES = {};
+DATA.geo.features.forEach(f => { DEPT_NAMES[f.p[0]] = f.p[1]; });
+const projStations = STATIONS.map(s => projNorm(s.lon, s.lat));
+
+/* ---------- état ---------- */
+const YEAR_MIN = DATA.years[0], YEAR_MAX = DATA.years[DATA.years.length-1];
+const N_YEARS = DATA.years.length;
+let mode = "trend";
+let year = YEAR_MAX;
+let animVisited = false;
+let playing = false;
+let showStations = true;
+let hoverStation = -1;
+let hoverChart = -1;
+let periodIdx = DATA.periods.length - 1;
+let layerIdx = 0;
+let selectedStation = -1;
+let mapW = 0, mapH = 0, dpr = 1;
+let deptPaths = [], landPath = null, landShadowPath = null;
+let frames = null;
+let rafId = null, lastFrameTime = 0, holdStart = 0;
+const FRAME_MS = 120;
+
+/* ---------- canvas carte ---------- */
+const mapContainer = $("mapContainer");
+const canvas = $("mapCanvas");
+const ctx = canvas.getContext("2d");
+const tooltip = $("tooltip");
+
+function ringInto(path, ring){
+  for(let i=0;i<ring.length;i++){
+    const x = ring[i][0]*mapW, y = ring[i][1]*mapH; // ring déjà projeté en normé
+    if(i===0) path.moveTo(x,y); else path.lineTo(x,y);
+  }
+  path.closePath();
+}
+function buildMapPaths(){
+  deptPaths = []; landPath = new Path2D();
+  for(const f of DATA.geo.features){
+    const polys = f.t === "MultiPolygon" ? f.c : [f.c];
+    const p = new Path2D();
+    for(const poly of polys){
+      const ext = poly[0].map(pt => projNorm(pt[0], pt[1]));
+      ringInto(p, ext);
+      ringInto(landPath, ext);
+      for(let h=1; h<poly.length; h++){
+        const hole = poly[h].map(pt => projNorm(pt[0], pt[1]));
+        ringInto(p, hole);
+      }
+    }
+    deptPaths.push(p);
+  }
+}
+const projGeoCache = new Map();
+function projectGeoToPixels(){
+  // pré-projette chaque géométrie une fois pour éviter de recalculer à chaque redimensionnement
+  if(projGeoCache.size === 0){
+    for(const f of DATA.geo.features){
+      const polys = f.t === "MultiPolygon" ? f.c : [f.c];
+      projGeoCache.set(f, polys.map(poly => poly.map(ring => ring.map(pt => projNorm(pt[0], pt[1])))));
+    }
+  }
+}
+function rebuildPaths(){
+  deptPaths = []; landPath = new Path2D();
+  for(const f of DATA.geo.features){
+    const polys = projGeoCache.get(f);
+    const p = new Path2D();
+    for(const poly of polys){
+      ringInto(p, poly[0]); ringInto(landPath, poly[0]);
+      for(let h=1; h<poly.length; h++) ringInto(p, poly[h]);
+    }
+    deptPaths.push(p);
+  }
+}
+function resizeMap(){
+  const rect = mapContainer.getBoundingClientRect();
+  mapW = Math.max(200, rect.width);
+  mapH = mapW * YR / XR;
+  mapContainer.style.height = mapH + "px";
+  dpr = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = Math.round(mapW*dpr); canvas.height = Math.round(mapH*dpr);
+  canvas.style.width = mapW+"px"; canvas.style.height = mapH+"px";
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  rebuildPaths();
+  drawMap();
+}
+function periodRange(idx){
+  const p = DATA.periods[idx];
+  return [p.start - YEAR_MIN, p.end - YEAR_MIN];
+}
+function stationPeriodCount(s, idx){
+  if(!s.anom) return 0;
+  const [i0, i1] = periodRange(idx); let n = 0;
+  for(let i=i0; i<=i1; i++) if(!Number.isNaN(s.anom[i])) n++;
+  return n;
+}
+function stationPeriodValue(s, idx){
+  const n = stationPeriodCount(s, idx);
+  if(n < 8) return null;
+  const [i0, i1] = periodRange(idx); let sum = 0;
+  for(let i=i0; i<=i1; i++){ const v = s.anom[i]; if(!Number.isNaN(v)) sum += v; }
+  return sum / n;
+}
+function layerVal(s, idx){ return (s.se && s.se[idx] !== null && s.se[idx] !== undefined) ? s.se[idx] : null; }
+function stationValue(s){
+  if(mode === "trend") return s.trend;
+  if(mode === "delta") return (s.trend !== null && s.delta !== null) ? s.delta : null;
+  if(mode === "accel") return s.accel;
+  if(mode === "dju") return s.dju ? s.dju[1] - s.dju[0] : null;
+  if(mode === "layer") return layerVal(s, layerIdx);
+  if(mode === "period") return stationPeriodValue(s, periodIdx);
+  const a = s.anom ? s.anom[year - YEAR_MIN] : NaN;
+  return Number.isNaN(a) ? null : a;
+}
+function currentKind(){
+  if(mode === "trend") return "trend";
+  if(mode === "delta") return "delta";
+  if(mode === "accel") return "accel";
+  if(mode === "dju") return "dju";
+  if(mode === "layer") return "layer";
+  return "anom";
+}
+function drawMap(){
+  if(!mapW || !frames) return;
+  const kind = currentKind();
+  ctx.clearRect(0,0,mapW,mapH);
+  ctx.fillStyle = "#e8eef2";
+  ctx.fillRect(0,0,mapW,mapH);
+  // ombre douce sous la France
+  ctx.save();
+  ctx.shadowColor = "rgba(30,41,59,.20)"; ctx.shadowBlur = 10; ctx.shadowOffsetY = 3;
+  ctx.fillStyle = "#dfe7ec"; ctx.fill(landPath); ctx.restore();
+  // image interpolée
+  let img = null;
+  if(mode === "trend") img = frames.trend;
+  else if(mode === "delta") img = frames.delta;
+  else if(mode === "accel") img = frames.accel;
+  else if(mode === "dju") img = frames.dju;
+  else if(mode === "layer") img = frames.layers[layerIdx];
+  else if(mode === "period") img = frames.periods[periodIdx];
+  else img = frames.anom[year - YEAR_MIN];
+  if(img && img.complete && img.naturalWidth){
+    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(img, 0, 0, mapW, mapH);
+  }
+  // contours des départements
+  ctx.strokeStyle = "rgba(255,255,255,.82)"; ctx.lineWidth = 0.85;
+  for(const p of deptPaths) ctx.stroke(p);
+  // stations (taille adaptée à la densité du réseau affiché)
+  if(showStations){
+    const nShown = mode === "anomaly" ? DATA.stationCounts[year - YEAR_MIN]
+      : mode === "period" ? DATA.periods[periodIdx].n_stations
+      : mode === "trend" ? DATA.stats.nTrend
+      : mode === "accel" ? DATA.stats.nTrend
+      : mode === "dju" ? DATA.dju.n
+      : mode === "layer" ? DATA.layers[layerIdx].n
+      : DATA.stats.nDelta;
+    const rDot = nShown > 900 ? 1.65 : (nShown > 500 ? 2.1 : 2.65);
+    const sw = nShown > 900 ? 0.55 : 0.85;
+    const layer = mode === "layer" ? DATA.layers[layerIdx] : null;
+    for(let i=0;i<STATIONS.length;i++){
+      const val = stationValue(STATIONS[i]); if(val === null) continue;
+      const px = projStations[i][0]*mapW, py = projStations[i][1]*mapH;
+      ctx.beginPath(); ctx.arc(px, py, rDot, 0, TAU);
+      ctx.fillStyle = layer ? layerColor(layer, val) : cmapColor(kind, val); ctx.fill();
+      ctx.lineWidth = sw; ctx.strokeStyle = "rgba(255,255,255,.92)"; ctx.stroke();
+    }
+  }
+  // villes repères
+  ctx.font = "600 10.5px Inter, 'Segoe UI', system-ui, sans-serif";
+  ctx.textBaseline = "middle";
+  for(const c of DATA.cities){
+    const p = projNorm(c.lo, c.la); const px = p[0]*mapW, py = p[1]*mapH;
+    ctx.beginPath(); ctx.arc(px, py, 2.1, 0, TAU);
+    ctx.fillStyle = "#ffffff"; ctx.fill(); ctx.lineWidth = 0.9; ctx.strokeStyle = "#1f2937"; ctx.stroke();
+    const tx = Math.min(px + c.dx, mapW - ctx.measureText(c.n).width - 4), ty = py + c.dy;
+    ctx.lineJoin = "round"; ctx.lineWidth = 3; ctx.strokeStyle = "rgba(255,255,255,.88)";
+    ctx.strokeText(c.n, tx, ty);
+    ctx.fillStyle = "#1f2937"; ctx.fillText(c.n, tx, ty);
+  }
+  // station sélectionnée (série affichée)
+  if(selectedStation >= 0){
+    const px = projStations[selectedStation][0]*mapW, py = projStations[selectedStation][1]*mapH;
+    ctx.beginPath(); ctx.arc(px, py, 9.5, 0, TAU);
+    ctx.lineWidth = 4.8; ctx.strokeStyle = "rgba(255,255,255,.85)"; ctx.stroke();
+    ctx.beginPath(); ctx.arc(px, py, 9.5, 0, TAU);
+    ctx.lineWidth = 2.2; ctx.strokeStyle = "#a23b22"; ctx.stroke();
+  }
+  // station survolée
+  if(hoverStation >= 0){
+    const px = projStations[hoverStation][0]*mapW, py = projStations[hoverStation][1]*mapH;
+    ctx.beginPath(); ctx.arc(px, py, 7.5, 0, TAU);
+    ctx.fillStyle = "rgba(255,255,255,.55)"; ctx.fill();
+    ctx.lineWidth = 1.9; ctx.strokeStyle = "#0f172a"; ctx.stroke();
+  }
+}
+
+/* ---------- tooltip station ---------- */
+function stationTipHTML(i){
+  const s = STATIONS[i];
+  const kind = currentKind();
+  const loc = [ "Dépt. " + s.dept, DEPT_NAMES[s.dept] || "", (s.alti !== null ? s.alti + " m" : "") ].filter(Boolean).join(" · ");
+  let rows = "";
+  const baseLab = s.primary ? "Normale 1961–1990" : "Normale 1961–1990 (estimée)";
+  if(mode === "trend"){
+    if(s.trend !== null){
+      rows += `<div class="row"><span>Tendance ${s.tStart}–${s.tEnd}</span><b>${fmt(s.trend,2,true)} °C/décennie</b></div>`;
+    }
+    if(s.delta !== null) rows += `<div class="row"><span>Écart normales 91–20 / 61–90</span><b>${fmt(s.delta,1,true)} °C</b></div>`;
+    if(s.base !== null) rows += `<div class="row"><span>${baseLab}</span><b>${fmt(s.base,1)} °C</b></div>`;
+  } else if(mode === "delta"){
+    rows += `<div class="row"><span>Écart 1991–2020 / 1961–1990</span><b>${fmt(s.delta,2,true)} °C</b></div>`;
+    rows += `<div class="row"><span>${baseLab}</span><b>${fmt(s.base,1)} °C</b></div>`;
+    rows += `<div class="row"><span>Normale 1991–2020</span><b>${fmt(s.delta + s.base,1)} °C</b></div>`;
+    if(s.trend !== null) rows += `<div class="row"><span>Tendance ${s.tStart}–${s.tEnd}</span><b>${fmt(s.trend,2,true)} °C/décennie</b></div>`;
+  } else if(mode === "accel"){
+    rows += `<div class="row"><span>Accélération 1950–2025</span><b>${fmt(s.accel,3,true)} °C/décennie²</b></div>`;
+    if(s.trend !== null) rows += `<div class="row"><span>Tendance ${s.tStart}–${s.tEnd}</span><b>${fmt(s.trend,2,true)} °C/décennie</b></div>`;
+    if(s.base !== null) rows += `<div class="row"><span>${baseLab}</span><b>${fmt(s.base,1)} °C</b></div>`;
+  } else if(mode === "dju"){
+    const d = s.dju[1] - s.dju[0];
+    rows += `<div class="row"><span>Variation du DJU 18</span><b>${fmt(d,0,true)} (${fmt(100*d/s.dju[0],1,true)} %)</b></div>`;
+    rows += `<div class="row"><span>Moyenne 1965–1995</span><b>${fmtInt(s.dju[0])}</b></div>`;
+    rows += `<div class="row"><span>Moyenne 1995–2025</span><b>${fmtInt(s.dju[1])}</b></div>`;
+  } else if(mode === "layer"){
+    const L = DATA.layers[layerIdx];
+    const v = layerVal(s, layerIdx);
+    if(v !== null){
+      rows += `<div class="row"><span>${L.label}</span><b>${fmt(v,L.dec ?? 2,true)} ${L.unit}</b></div>`;
+    } else {
+      rows += `<div class="row"><span>${L.label}</span><b>non disponible</b></div>`;
+    }
+    if(s.trend !== null) rows += `<div class="row"><span>Tendance ${s.tStart}–${s.tEnd}</span><b>${fmt(s.trend,2,true)} °C/décennie</b></div>`;
+    if(s.base !== null) rows += `<div class="row"><span>${baseLab}</span><b>${fmt(s.base,1)} °C</b></div>`;
+  } else if(mode === "period"){
+    const p = DATA.periods[periodIdx];
+    const pv = stationPeriodValue(s, periodIdx);
+    const nyP = stationPeriodCount(s, periodIdx);
+    if(pv !== null){
+      rows += `<div class="row"><span>Anomalie moyenne ${p.label}</span><b style="color:${cmapColor("anom", pv)}">${fmt(pv,1,true)} °C</b></div>`;
+      if(s.base !== null) rows += `<div class="row"><span>Température moyenne estimée</span><b>${fmt(s.base + pv,1)} °C</b></div>`;
+    }
+    rows += `<div class="row"><span>Années valides sur la période</span><b>${nyP} / 25</b></div>`;
+    if(s.base !== null) rows += `<div class="row"><span>${baseLab}</span><b>${fmt(s.base,1)} °C</b></div>`;
+    if(s.trend !== null) rows += `<div class="row"><span>Tendance ${s.tStart}–${s.tEnd}</span><b>${fmt(s.trend,2,true)} °C/décennie</b></div>`;
+  } else {
+    const a = s.anom ? s.anom[year - YEAR_MIN] : NaN;
+    const col = Number.isNaN(a) ? "#fff" : cmapColor("anom", a);
+    if(!Number.isNaN(a)){
+      rows += `<div class="row"><span>Anomalie ${year}</span><b style="color:${col}">${fmt(a,1,true)} °C</b></div>`;
+      if(s.base !== null) rows += `<div class="row"><span>Température moyenne estimée</span><b>${fmt(s.base + a,1)} °C</b></div>`;
+    }
+    if(s.base !== null) rows += `<div class="row"><span>${baseLab}</span><b>${fmt(s.base,1)} °C</b></div>`;
+    if(s.trend !== null) rows += `<div class="row"><span>Tendance ${s.tStart}–${s.tEnd}</span><b>${fmt(s.trend,2,true)} °C/décennie</b></div>`;
+  }
+  return `<div class="tt">${s.name}</div><div class="ts">${loc}</div>${rows}` +
+         `<div class="foot">${s.first}–${s.last} · ${s.ny} années complètes${s.primary ? "" : " · poste complémentaire calé"}</div>`;
+}
+function placeTip(el, container, clientX, clientY){
+  const r = container.getBoundingClientRect();
+  el.style.display = "block";
+  const tw = el.offsetWidth, th = el.offsetHeight;
+  let left = clientX - r.left + 14, top = clientY - r.top + 14;
+  if(left + tw > r.width - 6) left = clientX - r.left - tw - 14;
+  if(top + th > r.height - 6) top = clientY - r.top - th - 14;
+  el.style.left = clamp(left, 6, Math.max(6, r.width - tw - 6)) + "px";
+  el.style.top = clamp(top, 6, Math.max(6, r.height - th - 6)) + "px";
+}
+function findStation(mx, my){
+  let best = -1, bestD = 13*13;
+  for(let i=0;i<STATIONS.length;i++){
+    if(stationValue(STATIONS[i]) === null) continue;
+    const dx = projStations[i][0]*mapW - mx, dy = projStations[i][1]*mapH - my;
+    const d = dx*dx + dy*dy;
+    if(d < bestD){ bestD = d; best = i; }
+  }
+  return best;
+}
+canvas.addEventListener("pointermove", e => {
+  if(!frames) return;
+  const r = canvas.getBoundingClientRect();
+  const mx = e.clientX - r.left, my = e.clientY - r.top;
+  const i = findStation(mx, my);
+  if(i !== hoverStation){ hoverStation = i; drawMap(); mapContainer.classList.toggle("hovering", i >= 0); }
+  if(i >= 0){
+    tooltip.innerHTML = stationTipHTML(i);
+    placeTip(tooltip, mapContainer, e.clientX, e.clientY);
+  } else tooltip.style.display = "none";
+});
+canvas.addEventListener("pointerleave", () => {
+  if(hoverStation !== -1){ hoverStation = -1; drawMap(); }
+  mapContainer.classList.remove("hovering");
+  tooltip.style.display = "none";
+});
+canvas.addEventListener("pointerdown", e => {
+  if(e.pointerType === "touch" && frames){
+    const r = canvas.getBoundingClientRect();
+    const i = findStation(e.clientX - r.left, e.clientY - r.top);
+    hoverStation = i; drawMap();
+    if(i >= 0){ tooltip.innerHTML = stationTipHTML(i); placeTip(tooltip, mapContainer, e.clientX, e.clientY); }
+    else tooltip.style.display = "none";
+  }
+});
+canvas.addEventListener("click", e => {
+  if(!frames) return;
+  const r = canvas.getBoundingClientRect();
+  const i = findStation(e.clientX - r.left, e.clientY - r.top);
+  if(i === selectedStation && i >= 0){ selectedStation = -1; }
+  else if(i >= 0){ selectedStation = i; }
+  else { selectedStation = -1; }
+  updateStationPanel();
+  drawMap();
+});
+
+/* ---------- panneau série annuelle d'une station ---------- */
+const stationPanel = $("stationPanel");
+const spCanvas = $("spCanvas");
+const spCtx = spCanvas.getContext("2d");
+let spW = 0, spH = 0;
+function updateStationPanel(){
+  if(selectedStation < 0 || !STATIONS[selectedStation]){
+    stationPanel.classList.remove("open");
+    return;
+  }
+  const s = STATIONS[selectedStation];
+  stationPanel.classList.add("open");
+  $("spTitle").textContent = s.name;
+  $("spSub").textContent = [ "Dépt. " + s.dept, DEPT_NAMES[s.dept] || "", (s.alti !== null ? s.alti + " m" : "") ].filter(Boolean).join(" · ");
+  const bits = [];
+  if(s.base !== null) bits.push(`<b>Normale 1961–1990 :</b> ${fmt(s.base,1)} °C`);
+  if(s.trend !== null) bits.push(`<b>Tendance ${s.tStart}–${s.tEnd} :</b> ${fmt(s.trend,2,true)} °C/décennie`);
+  bits.push(`${s.first}–${s.last} · ${s.ny} années complètes${s.primary ? "" : " · poste complémentaire calé"}`);
+  $("spStats").innerHTML = bits.join(" · ");
+  requestAnimationFrame(drawStationPanel);
+}
+function drawStationPanel(){
+  if(selectedStation < 0) return;
+  const s = STATIONS[selectedStation];
+  if(!s || !s.anom || s.base === null) return;
+  const rect = spCanvas.getBoundingClientRect();
+  if(rect.width < 40) return;
+  const w = rect.width, h = rect.height || 128;
+  dpr = Math.min(window.devicePixelRatio || 1, 2);
+  spCanvas.width = Math.round(w*dpr); spCanvas.height = Math.round(h*dpr);
+  spCtx.setTransform(dpr,0,0,dpr,0,0);
+  spCtx.clearRect(0,0,w,h);
+  const temps = [];
+  for(let i=0;i<N_YEARS;i++){
+    const a = s.anom[i];
+    temps.push(Number.isNaN(a) ? NaN : s.base + a);
+  }
+  const valid = temps.filter(v => !Number.isNaN(v));
+  if(valid.length < 2) return;
+  let vmin = Math.min(...valid), vmax = Math.max(...valid);
+  const pad = Math.max(0.3, (vmax - vmin) * 0.08);
+  vmin -= pad; vmax += pad;
+  const m = {l:32, r:7, t:7, b:18};
+  const X = yr => m.l + (yr - YEAR_MIN)/(YEAR_MAX - YEAR_MIN)*(w - m.l - m.r);
+  const Y = v => m.t + (vmax - v)/(vmax - vmin)*(h - m.t - m.b);
+  // grille + axe y
+  spCtx.font = "9px Inter, 'Segoe UI', system-ui, sans-serif";
+  spCtx.textBaseline = "middle"; spCtx.textAlign = "right";
+  const yticks = [vmin + (vmax - vmin)*0.15, (vmin + vmax)/2, vmax - (vmax - vmin)*0.15];
+  yticks.forEach(t => {
+    spCtx.strokeStyle = "#e8edf2"; spCtx.lineWidth = 0.7;
+    spCtx.beginPath(); spCtx.moveTo(m.l, Y(t)); spCtx.lineTo(w - m.r, Y(t)); spCtx.stroke();
+    spCtx.fillStyle = "#64748b"; spCtx.fillText(fmt(t,1) + " °C", m.l - 4, Y(t));
+  });
+  // normale 1961-1990
+  spCtx.save(); spCtx.setLineDash([3,2]); spCtx.strokeStyle = "#94a3b8"; spCtx.lineWidth = 0.9;
+  spCtx.beginPath(); spCtx.moveTo(m.l, Y(s.base)); spCtx.lineTo(w - m.r, Y(s.base)); spCtx.stroke(); spCtx.restore();
+  // série annuelle
+  spCtx.beginPath();
+  let started = false;
+  for(let i=0;i<N_YEARS;i++){
+    const v = temps[i]; if(Number.isNaN(v)){ started = false; continue; }
+    const x = X(DATA.years[i]), y = Y(v);
+    if(!started){ spCtx.moveTo(x, y); started = true; } else spCtx.lineTo(x, y);
+  }
+  spCtx.strokeStyle = "rgba(59,110,165,.75)"; spCtx.lineWidth = 1.15; spCtx.lineJoin = "round"; spCtx.stroke();
+  // moyenne glissante 11 ans centrée
+  spCtx.beginPath(); started = false;
+  for(let i=0;i<N_YEARS;i++){
+    let sum = 0, n = 0;
+    for(let k=Math.max(0,i-5); k<=Math.min(N_YEARS-1,i+5); k++){ if(!Number.isNaN(temps[k])){ sum += temps[k]; n++; } }
+    if(n < 6 || Number.isNaN(temps[i])){ started = false; continue; }
+    const x = X(DATA.years[i]), y = Y(sum/n);
+    if(!started){ spCtx.moveTo(x, y); started = true; } else spCtx.lineTo(x, y);
+  }
+  spCtx.strokeStyle = "#0f172a"; spCtx.lineWidth = 1.7; spCtx.lineJoin = "round"; spCtx.stroke();
+  // année courante (mode animation)
+  if(mode === "anomaly"){
+    const a = s.anom[year - YEAR_MIN];
+    if(!Number.isNaN(a)){
+      const x = X(year), y = Y(s.base + a);
+      spCtx.strokeStyle = "rgba(162,59,34,.35)"; spCtx.lineWidth = 1;
+      spCtx.beginPath(); spCtx.moveTo(x, m.t); spCtx.lineTo(x, h - m.b); spCtx.stroke();
+      spCtx.beginPath(); spCtx.arc(x, y, 3.6, 0, TAU);
+      spCtx.fillStyle = "#a23b22"; spCtx.fill(); spCtx.lineWidth = 1.3; spCtx.strokeStyle = "#fff"; spCtx.stroke();
+    }
+  }
+  // axe x
+  spCtx.fillStyle = "#64748b"; spCtx.textAlign = "center"; spCtx.textBaseline = "top"; spCtx.font = "9px Inter, 'Segoe UI', system-ui, sans-serif";
+  [1900, 1920, 1940, 1960, 1980, 2000, 2020].forEach(t => spCtx.fillText(String(t), X(t), h - m.b + 4));
+}
+$("spClose").addEventListener("click", () => {
+  selectedStation = -1; updateStationPanel(); drawMap();
+});
+
+/* ---------- légende ---------- */
+const LEGENDS = {
+  trend: {title:"Tendance linéaire des températures (°C par décennie)", kind:"trend", range:DATA.ranges.trend,
+          ticks:[0.15,0.20,0.25,0.30,0.35,0.40,0.45,0.50], dec:2, sign:false},
+  delta: {title:"Écart des normales 1991–2020 par rapport à 1961–1990 (°C)", kind:"delta", range:DATA.ranges.delta,
+          ticks:[0.6,0.8,1.0,1.2,1.4,1.6], dec:1, sign:false},
+  anom:  {title:"Anomalie annuelle par rapport à la normale 1961–1990 (°C)", kind:"anom", range:DATA.ranges.anom,
+          ticks:[-3,-2,-1,0,1,2,3], dec:0, sign:true},
+  period:{title:"Anomalie moyenne par rapport à la normale 1961–1990 (°C)", kind:"anom", range:DATA.ranges.period,
+          ticks:[-2,-1.5,-1,-0.5,0,0.5,1,1.5,2], dec:1, sign:true},
+  accel: {title:"Accélération du réchauffement (°C par décennie²)", kind:"accel", range:DATA.ranges.accel,
+          ticks:[0.04,0.08,0.12,0.16,0.20], dec:2, sign:false},
+  dju:   {title:"Variation du DJU 18 par saison de chauffe, 1995–2025 moins 1965–1995", kind:"dju", range:DATA.ranges.dju,
+          ticks:[-150,-200,-250,-300,-350], dec:0, sign:true}
+};
+function gradientCSSRange(kind, vmin, vmax, n=32){
+  const stops = [];
+  for(let i=0;i<=n;i++){
+    const v = vmin + (vmax - vmin)*i/n;
+    stops.push(`${cmapColor(kind, v)} ${(i/n*100).toFixed(2)}%`);
+  }
+  return `linear-gradient(90deg, ${stops.join(", ")})`;
+}
+function layerGradient(layer, n=32){
+  const stops = [];
+  for(let i=0;i<=n;i++){
+    const v = layer.range[0] + (layer.range[1] - layer.range[0])*i/n;
+    stops.push(`${layerColor(layer, v)} ${(i/n*100).toFixed(2)}%`);
+  }
+  return `linear-gradient(90deg, ${stops.join(", ")})`;
+}
+function updateLegend(){
+  const wrap = $("legendTicks");
+  if(mode === "layer"){
+    const layer = DATA.layers[layerIdx];
+    $("legendTitle").textContent = layer.title;
+    $("legendBar").style.background = layerGradient(layer);
+    wrap.innerHTML = "";
+    const [vmin, vmax] = layer.range;
+    layer.ticks.forEach((t, idx) => {
+      const pct = (t - vmin)/(vmax - vmin)*100;
+      const el = document.createElement("span");
+      el.className = "tick" + (idx === 0 ? " first" : (idx === layer.ticks.length-1 ? " last" : ""));
+      el.style.left = pct + "%";
+      const dec = (t !== Math.round(t)) ? 1 : 0;
+      el.textContent = (t > 0 && layer.group !== "extremes" ? "+" : (t < 0 ? "−" : (layer.group === "extremes" && idx > 0 ? "+" : ""))) + String(Math.abs(t)).replace(".", ",");
+      wrap.appendChild(el);
+    });
+    return;
+  }
+  const key = mode === "anomaly" ? "anom" : mode;
+  const L = LEGENDS[key];
+  $("legendTitle").textContent = L.title;
+  $("legendBar").style.background = gradientCSSRange(L.kind, L.range[0], L.range[1]);
+  wrap.innerHTML = "";
+  const [vmin, vmax] = L.range;
+  L.ticks.forEach((t, idx) => {
+    const pct = (t - vmin)/(vmax - vmin)*100;
+    const el = document.createElement("span");
+    el.className = "tick" + (idx === 0 ? " first" : (idx === L.ticks.length-1 ? " last" : ""));
+    el.style.left = pct + "%";
+    if(L.dec === 0 || Number.isInteger(t)) el.textContent = (t > 0 && L.sign ? "+" : (t < 0 ? "−" : "")) + String(Math.abs(t));
+    else el.textContent = fmt(t, L.dec, L.sign);
+    wrap.appendChild(el);
+  });
+}
+function updateCaption(){
+  const st = DATA.stats;
+  let txt = "";
+  if(mode === "trend"){
+    txt = `Tendance linéaire par station (1950–2025), lissage spatial 50 km · ${st.nTrend} stations · moyenne France : +${fmt(st.trendMapMean,2)} °C/décennie`;
+  } else if(mode === "delta"){
+    txt = `Normales 1991–2020 moins normales 1961–1990, lissage spatial 50 km · ${st.nDelta} stations · moyenne France : +${fmt(st.deltaNational,1)} °C`;
+  } else if(mode === "accel"){
+    txt = `Dérivée seconde : 2 × coefficient quadratique de l'ajustement 1950–2025 par station, lissage spatial 50 km · ${st.nTrend} stations · moyenne France : +${fmt(st.accelNational,3)} °C/décennie²`;
+  } else if(mode === "dju"){
+    txt = `DJU base 18 °C du 1er octobre au 20 mai, lissage spatial 50 km · ${DATA.dju.n} stations · moyenne France : ${fmt(DATA.dju.delta,0,true)} DJU (${fmt(DATA.dju.pct,1,true)} %)`;
+  } else if(mode === "layer"){
+    const L = DATA.layers[layerIdx];
+    txt = `${L.label} · ${L.caption || "tendance 1950–2025 par station (≥ 45 ans), lissage spatial adaptatif"} · ${L.n} stations · moyenne France : ${fmt(L.national,L.dec ?? 2,true)} ${L.unit}`;
+  } else if(mode === "period"){
+    const p = DATA.periods[periodIdx];
+    txt = `Anomalie moyenne ${p.label} par rapport à la normale 1961–1990 · ${fmtInt(p.n_stations)} postes (≥ 8 années complètes sur la période) · moyenne France : ${fmt(p.national,2,true)} °C`;
+  } else {
+    txt = `Anomalie annuelle par rapport à la normale 1961–1990 · interpolation spatiale (noyau gaussien adaptatif) · ${fmtInt(DATA.stationCounts[year - YEAR_MIN])} stations actives en ${year}` + (year < 1925 ? " · réseau plus clairsemé avant 1925" : "");
+  }
+  $("mapCaption").textContent = txt;
+}
+
+/* ---------- animation / année ---------- */
+function updateYearUI(){
+  $("sliderYear").textContent = year;
+  $("yearSlider").value = year;
+  $("animControls").style.display = mode === "anomaly" ? "flex" : "none";
+  $("periodControls").style.display = mode === "period" ? "flex" : "none";
+  $("layerControls").style.display = mode === "layer" ? "flex" : "none";
+  const badge = $("yearBadge"), num = $("yearNum"), vs = $("yearVs"), v = $("yearVal");
+  if(mode === "anomaly"){
+    badge.style.display = "flex";
+    num.textContent = year; num.style.fontSize = "";
+    vs.innerHTML = "anomalie<br>annuelle";
+    const a = DATA.national[year - YEAR_MIN];
+    v.textContent = fmt(a,1,true) + " °C";
+    v.style.color = a >= 0 ? "#b3261e" : "#2166ac";
+  } else if(mode === "period"){
+    const p = DATA.periods[periodIdx];
+    badge.style.display = "flex";
+    num.textContent = p.label; num.style.fontSize = "18px";
+    vs.innerHTML = "anomalie<br>moyenne";
+    v.textContent = fmt(p.national,1,true) + " °C";
+    v.style.color = p.national >= 0 ? "#b3261e" : "#2166ac";
+  } else if(mode === "layer"){
+    const L = DATA.layers[layerIdx];
+    badge.style.display = "flex";
+    num.textContent = L.label; num.style.fontSize = L.label.length > 16 ? "14px" : "16px";
+    vs.innerHTML = "moyenne<br>France";
+    v.textContent = fmt(L.national,L.dec ?? 2,true) + " " + L.unitShort;
+    v.style.color = L.national >= 0 ? "#b3261e" : "#2166ac";
+  } else {
+    badge.style.display = "none";
+  }
+  if(selectedStation >= 0) drawStationPanel();
+}
+function updateLayerButtons(){
+  Array.from(document.querySelectorAll(".layer-btn")).forEach((b, i) => b.classList.toggle("active", i === layerIdx));
+}
+function buildLayerButtons(){
+  const wrap = $("layerControls"); wrap.innerHTML = "";
+  const groups = [["saisons", "Saisons"], ["journuit", "Jour / nuit"], ["extremes", "Extrêmes"], ["clim", "Climatisation"], ["gelees", "Dates de gelée"]];
+  groups.forEach(([gkey, glabel]) => {
+    const gdiv = document.createElement("div"); gdiv.className = "layer-group";
+    const lab = document.createElement("span"); lab.className = "layer-group-label"; lab.textContent = glabel;
+    gdiv.appendChild(lab);
+    DATA.layers.forEach((L, i) => {
+      if(L.group !== gkey) return;
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "layer-btn" + (i === layerIdx ? " active" : "");
+      const valTxt = fmt(L.national,L.dec ?? 2,true) + " " + L.unitShort;
+      b.innerHTML = `<span>${L.label}</span><small>${valTxt}</small>`;
+      b.addEventListener("click", () => {
+        layerIdx = i; updateLayerButtons(); updateLegend(); updateCaption(); updateYearUI(); drawMap();
+      });
+      gdiv.appendChild(b);
+    });
+    wrap.appendChild(gdiv);
+  });
+}
+function updatePeriodButtons(){
+  Array.from(document.querySelectorAll(".period-btn")).forEach((b, i) => b.classList.toggle("active", i === periodIdx));
+}
+function buildPeriodButtons(){
+  const wrap = $("periodControls"); wrap.innerHTML = "";
+  DATA.periods.forEach((p, i) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "period-btn" + (i === periodIdx ? " active" : "");
+    b.innerHTML = `<b>${p.label}</b><small>${fmt(p.national,1,true)} °C</small>`;
+    b.addEventListener("click", () => {
+      periodIdx = i; updatePeriodButtons(); updateCaption(); updateYearUI(); drawMap();
+    });
+    wrap.appendChild(b);
+  });
+}
+function setYear(y, redraw=true){
+  year = clamp(Math.round(y), YEAR_MIN, YEAR_MAX);
+  updateYearUI();
+  if(redraw){
+    if(mode === "anomaly"){ updateCaption(); drawMap(); drawChart(); }
+  }
+}
+function tick(ts){
+  if(!playing) return;
+  if(!lastFrameTime) lastFrameTime = ts;
+  if(ts - lastFrameTime >= FRAME_MS){
+    lastFrameTime = ts;
+    if(year < YEAR_MAX){ holdStart = 0; setYear(year + 1); }
+    else {
+      if(!holdStart) holdStart = ts;
+      else if(ts - holdStart > 1200){ holdStart = 0; setYear(YEAR_MIN); }
+    }
+  }
+  rafId = requestAnimationFrame(tick);
+}
+function startPlay(){
+  if(mode !== "anomaly") return;
+  playing = true; holdStart = 0; lastFrameTime = 0;
+  $("playBtn").textContent = "❚❚"; $("playBtn").setAttribute("aria-label","Pause de l'animation");
+  cancelAnimationFrame(rafId);
+  rafId = requestAnimationFrame(tick);
+}
+function stopPlay(){
+  playing = false; cancelAnimationFrame(rafId); rafId = null;
+  $("playBtn").textContent = "▶"; $("playBtn").setAttribute("aria-label","Lecture de l'animation");
+}
+$("playBtn").addEventListener("click", () => {
+  if(playing) stopPlay();
+  else {
+    if(year >= YEAR_MAX) setYear(YEAR_MIN);
+    startPlay();
+  }
+});
+$("yearSlider").addEventListener("input", e => {
+  stopPlay();
+  setYear(parseInt(e.target.value, 10));
+});
+
+/* ---------- modes ---------- */
+const tabButtons = Array.from(document.querySelectorAll(".tabs button"));
+function setMode(m, opts={}){
+  if(m === mode && !opts.force) return;
+  mode = m;
+  tabButtons.forEach(b => {
+    const on = b.dataset.mode === m;
+    b.classList.toggle("active", on); b.setAttribute("aria-selected", on ? "true" : "false");
+  });
+  hoverStation = -1; tooltip.style.display = "none"; mapContainer.classList.remove("hovering");
+  stopPlay();
+  if(m === "anomaly"){
+    if(opts.year !== undefined && opts.year !== null){ year = clamp(opts.year, YEAR_MIN, YEAR_MAX); }
+    else if(!animVisited){ animVisited = true; year = YEAR_MIN; }
+    else if(opts.restart){ year = YEAR_MIN; }
+    animVisited = true;
+    if(opts.autoplay && !prefersReducedMotion) startPlay();
+  }
+  updateLegend(); updateCaption(); updateYearUI();
+  drawMap(); drawChart();
+}
+tabButtons.forEach(b => b.addEventListener("click", () => {
+  const m = b.dataset.mode;
+  if(m === mode) return;
+  setMode(m, {autoplay: m === "anomaly", restart: m === "anomaly"});
+}));
+$("showStations").addEventListener("change", e => { showStations = e.target.checked; drawMap(); });
+
+document.addEventListener("keydown", e => {
+  const tag = (e.target && e.target.tagName) || "";
+  if(tag === "INPUT" || tag === "TEXTAREA" || tag === "BUTTON") return;
+  if(mode === "period"){
+    if(e.key === "ArrowRight" || e.key === "ArrowLeft"){
+      e.preventDefault();
+      const next = clamp(periodIdx + (e.key === "ArrowRight" ? 1 : -1), 0, DATA.periods.length - 1);
+      if(next !== periodIdx){ periodIdx = next; updatePeriodButtons(); updateCaption(); updateYearUI(); drawMap(); }
+    }
+    return;
+  }
+  if(mode === "layer"){
+    if(e.key === "ArrowRight" || e.key === "ArrowLeft"){
+      e.preventDefault();
+      const next = clamp(layerIdx + (e.key === "ArrowRight" ? 1 : -1), 0, DATA.layers.length - 1);
+      if(next !== layerIdx){ layerIdx = next; updateLayerButtons(); updateLegend(); updateCaption(); updateYearUI(); drawMap(); }
+    }
+    return;
+  }
+  if(mode !== "anomaly") return;
+  if(e.code === "Space"){ e.preventDefault(); $("playBtn").click(); }
+  else if(e.key === "ArrowRight"){ e.preventDefault(); stopPlay(); setYear(year + 1); }
+  else if(e.key === "ArrowLeft"){ e.preventDefault(); stopPlay(); setYear(year - 1); }
+});
+
+/* ---------- graphique national ---------- */
+const chartWrap = $("chartWrap");
+const chartCanvas = $("chartCanvas");
+const cctx = chartCanvas.getContext("2d");
+const chartTip = $("chartTooltip");
+const rollWrap = $("rollWrap");
+const rollCanvas = $("rollCanvas");
+const rctx = rollCanvas.getContext("2d");
+let chartW = 0, chartH = 0, rollW = 0, rollH = 0;
+const CH = {mL:36, mR:10, mT:50, mB:24, ymin:-1.6, ymax:3.15};
+const RH = {mL:36, mR:10, mT:10, mB:20, ymin:-0.5, ymax:0.9};
+function linearFit(years, vals){
+  const n = years.length;
+  const mx = years.reduce((a,b)=>a+b,0)/n, my = vals.reduce((a,b)=>a+b,0)/n;
+  let sxx=0, sxy=0; for(let i=0;i<n;i++){ sxx += (years[i]-mx)**2; sxy += (years[i]-mx)*(vals[i]-my); }
+  return {slope: sxy/sxx, intercept: my - (sxy/sxx)*mx};
+}
+const trendFit = linearFit(DATA.years, DATA.national);
+const i1950 = Math.max(0, DATA.years.indexOf(1950));
+const trendFit50 = linearFit(DATA.years.slice(i1950), DATA.national.slice(i1950));
+// Moyenne glissante 20 ans centrée (fenêtre [y-9, y+10], tracée au milieu y+0,5)
+const MA20 = (() => {
+  const pts = [];
+  for(let i=9; i<=N_YEARS-11; i++){
+    let s = 0; for(let k=i-9; k<=i+10; k++) s += DATA.national[k];
+    pts.push({x: DATA.years[i] + 0.5, v: s/20});
+  }
+  return pts;
+})();
+// Tendance linéaire glissante sur 20 ans (fenêtre courante se terminant à l'année y)
+const ROLL20 = (() => {
+  const pts = [];
+  for(let i=19; i<N_YEARS; i++){
+    const f = linearFit(DATA.years.slice(i-19, i+1), DATA.national.slice(i-19, i+1));
+    pts.push({year: DATA.years[i], v: f.slope*10});
+  }
+  return pts;
+})();
+function chartX(yr){
+  const pw = chartW - CH.mL - CH.mR;
+  return CH.mL + (yr - YEAR_MIN)/(YEAR_MAX - YEAR_MIN)*pw;
+}
+function chartY(v){
+  const ph = chartH - CH.mT - CH.mB;
+  return CH.mT + (CH.ymax - v)/(CH.ymax - CH.ymin)*ph;
+}
+function chartIndexAt(mx){
+  const pw = chartW - CH.mL - CH.mR;
+  const idx = Math.round((mx - CH.mL)/pw*(YEAR_MAX - YEAR_MIN));
+  return clamp(idx, 0, N_YEARS-1);
+}
+function resizeChart(){
+  const r = chartWrap.getBoundingClientRect();
+  chartW = Math.max(220, r.width); chartH = Math.max(180, r.height);
+  dpr = Math.min(window.devicePixelRatio || 1, 2);
+  chartCanvas.width = Math.round(chartW*dpr); chartCanvas.height = Math.round(chartH*dpr);
+  cctx.setTransform(dpr,0,0,dpr,0,0);
+  const rr = rollWrap.getBoundingClientRect();
+  rollW = Math.max(220, rr.width); rollH = Math.max(90, rr.height);
+  rollCanvas.width = Math.round(rollW*dpr); rollCanvas.height = Math.round(rollH*dpr);
+  rctx.setTransform(dpr,0,0,dpr,0,0);
+  drawChart(); PERIOD_CHARTS.forEach(draw => draw());
+}
+function rollX(yr){
+  const pw = rollW - RH.mL - RH.mR;
+  return RH.mL + (yr - YEAR_MIN)/(YEAR_MAX - YEAR_MIN)*pw;
+}
+function rollY(v){
+  const ph = rollH - RH.mT - RH.mB;
+  return RH.mT + (RH.ymax - v)/(RH.ymax - RH.ymin)*ph;
+}
+function drawRolling(){
+  if(!rollW) return;
+  rctx.clearRect(0,0,rollW,rollH);
+  rctx.font = "10px Inter, 'Segoe UI', system-ui, sans-serif";
+  rctx.textBaseline = "middle"; rctx.textAlign = "right";
+  for(const t of [-0.4,0,0.4,0.8]){
+    const y = rollY(t);
+    rctx.strokeStyle = t === 0 ? "#94a3b8" : "#e8edf2";
+    rctx.lineWidth = t === 0 ? 0.9 : 0.7;
+    rctx.beginPath(); rctx.moveTo(RH.mL, y); rctx.lineTo(rollW - RH.mR, y); rctx.stroke();
+    rctx.fillStyle = "#64748b";
+    rctx.fillText(fmt(t,1,true), RH.mL - 6, y);
+  }
+  const zeroY = rollY(0);
+  // aire entre la courbe et zéro
+  rctx.beginPath();
+  rctx.moveTo(rollX(ROLL20[0].year), zeroY);
+  for(const p of ROLL20) rctx.lineTo(rollX(p.year), rollY(p.v));
+  rctx.lineTo(rollX(ROLL20[ROLL20.length-1].year), zeroY);
+  rctx.closePath();
+  rctx.fillStyle = "rgba(162,59,34,.10)"; rctx.fill();
+  // courbe
+  rctx.beginPath();
+  ROLL20.forEach((p, i) => {
+    const x = rollX(p.year), y = rollY(p.v);
+    if(i === 0) rctx.moveTo(x, y); else rctx.lineTo(x, y);
+  });
+  rctx.strokeStyle = "#a23b22"; rctx.lineWidth = 1.9; rctx.lineJoin = "round"; rctx.lineCap = "round";
+  rctx.stroke();
+  // axe x
+  rctx.textAlign = "center"; rctx.textBaseline = "top"; rctx.fillStyle = "#64748b";
+  rctx.font = "10px Inter, 'Segoe UI', system-ui, sans-serif";
+  for(const t of [1920,1940,1960,1980,2000,2020]){
+    rctx.fillText(String(t), rollX(t), rollH - RH.mB + 5);
+  }
+  // point mis en évidence (année survolée / année animée)
+  const hiYear = hoverChart >= 0 ? DATA.years[hoverChart] : (mode === "anomaly" ? year : null);
+  if(hiYear !== null){
+    const p = ROLL20.find(q => q.year === hiYear);
+    if(p){
+      const x = rollX(p.year), y = rollY(p.v);
+      rctx.beginPath(); rctx.arc(x, y, 4.2, 0, TAU);
+      rctx.fillStyle = "#a23b22"; rctx.fill();
+      rctx.lineWidth = 1.5; rctx.strokeStyle = "#fff"; rctx.stroke();
+    }
+  }
+}
+function drawChart(){
+  if(!chartW) return;
+  cctx.clearRect(0,0,chartW,chartH);
+  const pw = chartW - CH.mL - CH.mR;
+  const step = pw/(YEAR_MAX - YEAR_MIN);
+  const bw = Math.max(2, step*0.80);
+  // grille + axe y
+  cctx.font = "10px Inter, 'Segoe UI', system-ui, sans-serif";
+  cctx.textBaseline = "middle"; cctx.textAlign = "right";
+  for(const t of [-1,0,1,2,3]){
+    const y = chartY(t);
+    cctx.strokeStyle = t === 0 ? "#94a3b8" : "#e8edf2";
+    cctx.lineWidth = t === 0 ? 0.9 : 0.7;
+    cctx.beginPath(); cctx.moveTo(CH.mL, y); cctx.lineTo(chartW - CH.mR, y); cctx.stroke();
+    cctx.fillStyle = "#64748b";
+    cctx.fillText((t > 0 ? "+" : (t < 0 ? "−" : "")) + Math.abs(t), CH.mL - 6, y);
+  }
+  // barres
+  const zeroY = chartY(0);
+  for(let i=0;i<N_YEARS;i++){
+    const v = DATA.national[i], x = chartX(DATA.years[i]);
+    const yv = chartY(v);
+    const top = Math.min(yv, zeroY), h = Math.max(1, Math.abs(yv - zeroY));
+    cctx.fillStyle = cmapColor("anom", v);
+    cctx.fillRect(x - bw/2, top, bw, h);
+    const hi = (mode === "anomaly" && i === year - YEAR_MIN) || i === hoverChart;
+    if(hi){
+      cctx.strokeStyle = "#0f172a"; cctx.lineWidth = i === hoverChart ? 1.4 : 1.8;
+      cctx.strokeRect(x - bw/2 - 0.5, top - 0.5, bw + 1, h + 1);
+    }
+  }
+  // droites de tendance : 1900–2025 puis 1950–2025
+  cctx.save();
+  cctx.lineCap = "round";
+  cctx.setLineDash([4,3]); cctx.strokeStyle = "rgba(30,41,59,.72)"; cctx.lineWidth = 1.25;
+  cctx.beginPath();
+  cctx.moveTo(chartX(YEAR_MIN), chartY(trendFit.slope*YEAR_MIN + trendFit.intercept));
+  cctx.lineTo(chartX(YEAR_MAX), chartY(trendFit.slope*YEAR_MAX + trendFit.intercept));
+  cctx.stroke();
+  cctx.setLineDash([3,2]); cctx.strokeStyle = "#a23b22"; cctx.lineWidth = 1.5;
+  cctx.beginPath();
+  cctx.moveTo(chartX(1950), chartY(trendFit50.slope*1950 + trendFit50.intercept));
+  cctx.lineTo(chartX(YEAR_MAX), chartY(trendFit50.slope*YEAR_MAX + trendFit50.intercept));
+  cctx.stroke();
+  cctx.restore();
+  // moyenne glissante 20 ans centrée
+  cctx.save();
+  cctx.beginPath();
+  MA20.forEach((p, i) => {
+    const x = chartX(p.x), y = chartY(p.v);
+    if(i === 0) cctx.moveTo(x, y); else cctx.lineTo(x, y);
+  });
+  cctx.strokeStyle = "#0f172a"; cctx.lineWidth = 2.1; cctx.lineJoin = "round"; cctx.lineCap = "round";
+  cctx.stroke();
+  cctx.restore();
+  // légende (en haut du graphique)
+  const drawRow = (yRow, color, dash, text, width=1.4) => {
+    cctx.save();
+    cctx.strokeStyle = color; cctx.lineWidth = width; cctx.setLineDash(dash);
+    cctx.beginPath(); cctx.moveTo(CH.mL + 4, yRow); cctx.lineTo(CH.mL + 22, yRow); cctx.stroke();
+    cctx.restore();
+    cctx.textAlign = "left"; cctx.textBaseline = "middle";
+    cctx.fillStyle = "#334155"; cctx.font = "600 9.5px Inter, 'Segoe UI', system-ui, sans-serif";
+    cctx.fillText(text, CH.mL + 28, yRow + 0.5);
+  };
+  drawRow(8, "#0f172a", [], "Moyenne glissante 20 ans (centrée)", 2.0);
+  drawRow(20, "rgba(30,41,59,.8)", [4,3], `1900–2025 : +${fmt(trendFit.slope*10,2)} °C/décennie`);
+  drawRow(32, "#a23b22", [3,2], `1950–2025 : +${fmt(trendFit50.slope*10,2)} °C/décennie`);
+  // axe x
+  cctx.textAlign = "center"; cctx.textBaseline = "top"; cctx.fillStyle = "#64748b";
+  cctx.font = "10px Inter, 'Segoe UI', system-ui, sans-serif";
+  const xticks = (YEAR_MAX - YEAR_MIN) > 80 ? [1900,1920,1940,1960,1980,2000,2020] : [1950,1960,1970,1980,1990,2000,2010,2020];
+  for(const t of xticks){
+    if(t >= YEAR_MIN && t <= YEAR_MAX) cctx.fillText(String(t), chartX(t), chartH - CH.mB + 7);
+  }
+  drawRolling();
+}
+function updateChartTip(i, clientX, clientY){
+  const yr = DATA.years[i], a = DATA.national[i], n = DATA.stationCounts[i];
+  chartTip.innerHTML = `<div class="tt">${yr}</div>` +
+    `<div class="row"><span>Anomalie</span><b style="color:${cmapColor("anom", a)}">${fmt(a,1,true)} °C</b></div>` +
+    `<div class="row"><span>Stations actives</span><b>${fmtInt(n)}</b></div>` +
+    `<div class="hintx">${mode === "anomaly" ? "Cliquer pour afficher cette année" : "Cliquer pour voir cette année sur la carte"}</div>`;
+  placeTip(chartTip, chartWrap, clientX, clientY);
+}
+chartCanvas.addEventListener("pointermove", e => {
+  if(!chartW) return;
+  const r = chartCanvas.getBoundingClientRect();
+  const mx = e.clientX - r.left;
+  if(mx < CH.mL - 6 || mx > chartW - CH.mR + 6){ if(hoverChart !== -1){ hoverChart = -1; drawChart(); } chartTip.style.display = "none"; return; }
+  const i = chartIndexAt(mx);
+  if(i !== hoverChart){ hoverChart = i; drawChart(); }
+  updateChartTip(i, e.clientX, e.clientY);
+});
+chartCanvas.addEventListener("pointerleave", () => {
+  hoverChart = -1; drawChart(); chartTip.style.display = "none";
+});
+chartCanvas.addEventListener("click", e => {
+  if(!chartW) return;
+  const r = chartCanvas.getBoundingClientRect();
+  const i = chartIndexAt(e.clientX - r.left);
+  const targetYear = DATA.years[i];
+  stopPlay();
+  if(mode !== "anomaly") setMode("anomaly", {year: targetYear, force: true, autoplay: false});
+  else setYear(targetYear);
+});
+
+/* ---------- séries annuelles comparant deux périodes de 30 ans ---------- */
+const seasonLabel = y => `${y}/${String((y + 1) % 100).padStart(2, "0")}`;
+function periodChart(id, D, o){
+  const wrap = $(id + "Wrap"), cv = $(id + "Canvas"), tip = $(id + "Tooltip"), c = cv.getContext("2d");
+  const m = {l:40, r:6, t:8, b:20}, n = D.seasons.length;
+  let hover = -1;
+  $(id + "Hint").textContent = "Traits noirs : moyenne de chaque période de 30 ans. " + o.hint;
+  function draw(){
+    const {width: w, height: h} = wrap.getBoundingClientRect(), step = (w - m.l - m.r)/n;
+    const Y = v => m.t + (o.max - v)/(o.max - o.min)*(h - m.t - m.b);
+    cv.width = Math.round(w*dpr); cv.height = Math.round(h*dpr);
+    c.setTransform(dpr,0,0,dpr,0,0);
+    c.font = "10px Inter, 'Segoe UI', system-ui, sans-serif";
+    c.textBaseline = "middle"; c.textAlign = "right";
+    for(const t of o.ticks){
+      c.fillStyle = t === 0 ? "#94a3b8" : "#e8edf2"; c.fillRect(m.l, Y(t), w - m.l - m.r, 0.9);
+      c.fillStyle = "#64748b"; c.fillText(fmt(t,0,true), m.l - 6, Y(t));
+    }
+    D.national.forEach((v, i) => {
+      c.fillStyle = i === hover ? "#0f172a" : (v*o.warm > 0 ? "#d73027" : "#2166ac");
+      c.fillRect(m.l + (i + 0.1)*step, Math.min(Y(v), Y(0)), step*0.8, Math.abs(Y(v) - Y(0)));
+    });
+    c.fillStyle = "#0f172a";
+    c.fillRect(m.l, Y(0) - 1, step*30, 2);
+    c.fillRect(m.l + step*30, Y(D.delta) - 1, step*30, 2);
+    c.fillStyle = "#64748b"; c.textAlign = "center"; c.textBaseline = "top";
+    for(let i=o.first; i<n; i+=10) c.fillText(o.label(D.seasons[i]), m.l + (i + 0.5)*step, h - m.b + 6);
+  }
+  cv.addEventListener("pointermove", e => {
+    const r = cv.getBoundingClientRect();
+    hover = clamp(Math.floor((e.clientX - r.left - m.l)/(r.width - m.l - m.r)*n), 0, n - 1);
+    draw();
+    tip.innerHTML = `<div class="tt">${o.label(D.seasons[hover])}</div><div class="row"><span>Écart à ${o.ref}</span><b>${fmt(D.national[hover],0,true)} ${o.unit}</b></div>`;
+    placeTip(tip, wrap, e.clientX, e.clientY);
+  });
+  cv.addEventListener("pointerleave", () => { hover = -1; tip.style.display = "none"; draw(); });
+  return draw;
+}
+const PERIOD_CHARTS = [
+  periodChart("dju", DATA.dju, {min:-620, max:280, ticks:[-600,-400,-200,0,200], warm:-1, first:5, label:seasonLabel, ref:"1965–1995", unit:"DJU",
+    hint:`${fmt(DATA.dju.delta,0,true)} DJU (${fmt(DATA.dju.pct,1,true)} %) entre 1965–1995 et 1995–2025.`}),
+  periodChart("clim", DATA.clim, {min:-45, max:155, ticks:[0,50,100,150], warm:1, first:4, label:String, ref:"1966–1995", unit:"DJ",
+    hint:`De ${DATA.clim.mean1} à ${DATA.clim.mean2} degrés-jours par an (${fmt(DATA.clim.pct,0,true)} %) entre 1966–1995 et 1996–2025.`}),
+  periodChart("gel", DATA.gel, {min:-22, max:52, ticks:[-20,0,20,40], warm:1, first:4, label:String, ref:"1966–1995", unit:"jours",
+    hint:`Dernière gelée : du ${DATA.gel.last[0]} au ${DATA.gel.last[1]}. Première gelée : du ${DATA.gel.first[0]} au ${DATA.gel.first[1]} (moyennes 1966–1995 et 1996–2025).`})
+];
+
+/* ---------- palmarès régional ---------- */
+function buildPalmares(){
+  const wrap = $("palmaresTable"); wrap.innerHTML = "";
+  DATA.palmares.forEach(p => {
+    const row = document.createElement("div"); row.className = "pal-row";
+    row.innerHTML = `<span class="pal-rank">${p.rang}</span><span class="pal-name" title="${p.region} · ${p.n} stations">${p.region}</span>` +
+      `<span class="pal-val">+${fmt(p.trend,2)} <small>[${fmt(p.lo,2)} ; ${fmt(p.hi,2)}]</small></span>`;
+    wrap.appendChild(row);
+  });
+}
+/* ---------- initialisation ---------- */
+function updateStats(){
+  const st = DATA.stats, H = DATA.hom;
+  $("homTxt").textContent = `${H.n_ruptures_t} stations sur ${H.n_stations_testees} pour la température moyenne, ${H.n_ruptures_tn} pour les minimales, ${H.n_ruptures_tx} pour les maximales`;
+  $("headlineVal").textContent = fmt(st.total1900,1,true) + " °C";
+  $("statTotal").textContent = fmt(st.total1950,1,true) + " °C";
+  $("statSlope").textContent = fmt(st.slope1950,2,true) + " °C";
+  $("statSlopeLab").textContent = `par décennie depuis 1950 (contre ${fmt(st.slope1900,2)} °C sur 1900–2025)`;
+  $("statYear").textContent = String(st.warmestYear);
+  $("statYearLab").textContent = `année la plus chaude (${fmt(st.warmestAnom,1,true)} °C vs normale 1961–1990)`;
+  $("statStations").textContent = fmtInt(st.nBaseline);
+  $("statStationsLab").textContent = `postes analysés depuis 1900 · ${fmtInt(st.nTrend)} stations pour la carte de tendance`;
+}
+function loadImage(src){
+  return new Promise((resolve, reject) => {
+    const im = new Image();
+    im.onload = () => resolve(im);
+    im.onerror = () => reject(new Error("Impossible de charger une image de la carte"));
+    im.src = src;
+  });
+}
+async function init(){
+  $("yearSlider").min = YEAR_MIN; $("yearSlider").max = YEAR_MAX;
+  updateStats();
+  buildPeriodButtons();
+  buildLayerButtons();
+  buildPalmares();
+  updateLegend(); updateCaption(); updateYearUI();
+  projectGeoToPixels();
+  resizeMap(); resizeChart();
+  try{
+    const [trendImg, deltaImg, accelImg, djuImg, periodImgs, layerImgs, anomImgs] = await Promise.all([
+      loadImage(DATA.frames.trend),
+      loadImage(DATA.frames.delta),
+      loadImage(DATA.frames.accel),
+      loadImage(DATA.frames.dju),
+      Promise.all(DATA.frames.periods.map(loadImage)),
+      Promise.all(DATA.layers.map(l => loadImage(l.img))),
+      Promise.all(DATA.frames.anom.map(loadImage))
+    ]);
+    frames = {trend: trendImg, delta: deltaImg, accel: accelImg, dju: djuImg, periods: periodImgs, layers: layerImgs, anom: anomImgs};
+    $("loading").classList.add("hidden");
+    drawMap();
+  } catch(err){
+    $("loading").textContent = "Erreur de chargement des images de la carte.";
+    console.error(err);
+  }
+}
+let resizeTimer = null;
+window.addEventListener("resize", () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => { resizeMap(); resizeChart(); if(selectedStation >= 0) drawStationPanel(); }, 80);
+});
+if(window.ResizeObserver){
+  const ro = new ResizeObserver(() => {
+    if(!mapW) return;
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => { resizeMap(); resizeChart(); }, 80);
+  });
+  ro.observe(chartWrap);
+}
+init();
+})();
+</script>
+</body>
+</html>
