@@ -217,6 +217,7 @@ footer.foot b{color:#4b5765}
           <button role="tab" data-mode="delta" aria-selected="false">Écart des normales</button>
           <button role="tab" data-mode="dju" aria-selected="false">Chauffage (DJU 18)</button>
           <button role="tab" data-mode="layer" data-group="clim" aria-selected="false">Climatisation</button>
+          <button role="tab" data-mode="layer" data-group="hom" aria-selected="false">Séries homogénéisées</button>
         </div>
         <label class="switch" title="Afficher ou masquer les postes météorologiques">
           <input type="checkbox" id="showStations" checked>
@@ -327,6 +328,8 @@ footer.foot b{color:#4b5765}
         <h2>Palmarès régional (1950–2025)</h2>
         <div class="sub2" style="margin-top:3px">Tendance interpolée (°C par décennie) et IC 95 % bootstrap par blocs</div>
         <div class="palmares" id="palmaresTable"></div>
+        <div class="sub2" style="margin-top:12px"><b>Séries homogénéisées, 1959–2022</b> (période plus courte : valeurs non comparables directement)</div>
+        <div class="palmares" id="palmaresHomTable"></div>
         <p class="hint">Les intervalles de confiance se recouvrent en partie : le classement est indicatif. Tableaux complets dans <code>data/palmares_regions.csv</code> et <code>data/palmares_departements.csv</code>.</p>
       </section>
 
@@ -340,11 +343,12 @@ footer.foot b{color:#4b5765}
           <li><b>Accélération</b> : dérivée seconde de la température, soit 2 × le coefficient quadratique d'un ajustement 1950–2025 par station, en °C par décennie². Le graphique « tendance glissante sur 20 ans » en donne une lecture temporelle lissée.</li>
           <li><b>Saisons, jour/nuit &amp; extrêmes</b> : tendances 1950–2025 par station (≥ 45 années ou saisons valides, stations à rupture nette écartées) puis lissage spatial adaptatif. Hiver = décembre (N−1) + janvier-février (N). Extrêmes comptés sur les jours où TN et TX sont valides : gel (TN &lt; 0 °C), nuit tropicale (TN ≥ 20 °C), jour chaud (TX ≥ 30 °C), jour très chaud (TX ≥ 35 °C) — ce dernier est un indicateur simple, distinct de la définition officielle des canicules.</li>
           <li><b>Validation &amp; homogénéité</b> : la série France est confrontée aux repères publiés Météo-France (+1,93 °C sur 2015–2024 contre +1,9 °C publiés ; +0,32 °C/décennie sur 1959–2021 contre ≈ +0,3 °C) ; IC 95 % de la tendance 1950–2025 : +0,31 °C/décennie [0,22 ; 0,41] (bootstrap par blocs). Chaque station est comparée à ses 12 voisines ; celles qui présentent une rupture nette (saut &gt; 0,5 °C, déplacement ou changement d'instrument probable) sont écartées des cartes de tendance, de degrés-jours et de gelées : <span id="homTxt"></span>. <b>Le détail local reste peu fiable</b> : lire ces cartes à l'échelle régionale.</li>
+          <li><b>Séries homogénéisées</b> : séries mensuelles corrigées par Météo-France des déplacements de stations et des changements d'instruments (LSH), tendances 1959–2022 sur 255 séries (294 pour les nuits, 321 pour les jours). La moyenne France change peu (+0,34 °C/décennie, comme les données non corrigées sur la même période), mais les contrastes locaux sont plus cohérents. Cette cohérence est en partie mécanique : la correction s'appuie sur les stations voisines. L'échelle de couleurs et la période diffèrent des cartes 1950–2025. La série affichée au clic reste la série non corrigée.</li>
           <li><b>DJU 18</b> : cumul quotidien de max(0 ; 18 − (TN + TX) / 2) du 1er octobre au 20 mai ; 30 saisons 1965/66–1994/95 comparées à 1995/96–2024/25, postes ayant ≥ 24 saisons complètes dans chaque période. Moyenne France pondérée par la surface, pas par la population.</li>
           <li><b>Climatisation</b> : cumul quotidien de max(0 ; (TN + TX) / 2 − 21) du 1er mai au 30 septembre, base 21 °C retenue par le service statistique du ministère (SDES) ; 1966–1995 comparé à 1996–2025.</li>
           <li><b>Dates de gelée</b> : dernier jour avec TN &lt; 0 °C du 1er janvier au 30 juin, premier du 1er juillet au 31 décembre. Postes où il gèle moins de 8 années sur 10 exclus (littoral, Corse). Zones sans couleur : gel trop rare ou aucune station proche.</li>
           <li><b>Animation 1900–2025</b> : 3 457 postes = 920 postes de référence (≥ 20 ans sur 1961–1990, normale directe) + 2 537 postes complémentaires (≥ 10 années complètes, ≥ 8 ans de recouvrement, calés sur le champ d'anomalie du réseau de référence). Réseau plus clairsemé avant 1925 (53 postes en 1900, 140 en 1930, 608 en 1960, 1 416 en 2025).</li>
-          <li><b>Interpolation</b> : noyau gaussien de portée adaptée à la densité du réseau (≥ 50 km) ; moyenne « France » pondérée par la surface (cosinus de la latitude). Données non homogénéisées : déplacements de stations et changements de réseau peuvent créer des écarts locaux.</li>
+          <li><b>Interpolation</b> : noyau gaussien de portée adaptée à la densité du réseau (≥ 50 km) ; moyenne « France » pondérée par la surface (cosinus de la latitude). Hors onglet « Séries homogénéisées », données non homogénéisées : déplacements de stations et changements de réseau peuvent créer des écarts locaux.</li>
           <li><b>Astuce</b> : cliquez sur une station de la carte pour afficher sa série annuelle 1900–2025 (panneau en haut à gauche). Les onglets « Périodes 25 ans », « Saisons &amp; indicateurs » et « Animation » proposent leurs propres sélecteurs sous la carte.</li>
         </ul>
       </section>
@@ -361,6 +365,7 @@ footer.foot b{color:#4b5765}
       <figure><a href="figures/carte_periodes_25ans.png" target="_blank" rel="noopener"><img src="figures/carte_periodes_25ans.png" alt="Réchauffement par période de 25 ans" loading="lazy"></a><figcaption>Réchauffement par période de 25 ans</figcaption></figure>
       <figure><a href="figures/carte_saisons_tendances.png" target="_blank" rel="noopener"><img src="figures/carte_saisons_tendances.png" alt="Tendances par saison" loading="lazy"></a><figcaption>Tendances par saison</figcaption></figure>
       <figure><a href="figures/evolution_saisons_nationales.png" target="_blank" rel="noopener"><img src="figures/evolution_saisons_nationales.png" alt="Séries nationales par saison" loading="lazy"></a><figcaption>Séries nationales par saison</figcaption></figure>
+      <figure><a href="figures/carte_series_homogeneisees.png" target="_blank" rel="noopener"><img src="figures/carte_series_homogeneisees.png" alt="Tendances sur les séries homogénéisées 1959–2022" loading="lazy"></a><figcaption>Tendances sur les séries homogénéisées 1959–2022</figcaption></figure>
       <figure><a href="figures/carte_nuit_jour_tendances.png" target="_blank" rel="noopener"><img src="figures/carte_nuit_jour_tendances.png" alt="Tendances des nuits et des jours" loading="lazy"></a><figcaption>Tendances des nuits et des jours</figcaption></figure>
       <figure><a href="figures/carte_extremes_climatiques.png" target="_blank" rel="noopener"><img src="figures/carte_extremes_climatiques.png" alt="Cartes des extrêmes : gel, nuits tropicales, fortes chaleurs" loading="lazy"></a><figcaption>Cartes des extrêmes : gel, nuits tropicales, fortes chaleurs</figcaption></figure>
       <figure><a href="figures/evolution_extremes_climatiques.png" target="_blank" rel="noopener"><img src="figures/evolution_extremes_climatiques.png" alt="Évolution nationale des extrêmes" loading="lazy"></a><figcaption>Évolution nationale des extrêmes</figcaption></figure>
@@ -688,7 +693,7 @@ function stationTipHTML(i){
     } else {
       rows += `<div class="row"><span>${L.label}</span><b>non disponible</b></div>`;
     }
-    if(s.trend !== null) rows += `<div class="row"><span>Tendance ${s.tStart}–${s.tEnd}</span><b>${fmt(s.trend,2,true)} °C/décennie</b></div>`;
+    if(s.trend !== null) rows += `<div class="row"><span>Tendance ${L.group === "hom" ? "non corrigée " : ""}${s.tStart}–${s.tEnd}</span><b>${fmt(s.trend,2,true)} °C/décennie</b></div>`;
     if(s.base !== null) rows += `<div class="row"><span>${baseLab}</span><b>${fmt(s.base,1)} °C</b></div>`;
   } else if(mode === "period"){
     const p = DATA.periods[periodIdx];
@@ -712,7 +717,7 @@ function stationTipHTML(i){
     if(s.trend !== null) rows += `<div class="row"><span>Tendance ${s.tStart}–${s.tEnd}</span><b>${fmt(s.trend,2,true)} °C/décennie</b></div>`;
   }
   return `<div class="tt">${s.name}</div><div class="ts">${loc}</div>${rows}` +
-         `<div class="foot">${s.first}–${s.last} · ${s.ny} années complètes${s.primary ? "" : " · poste complémentaire calé"}</div>`;
+         (s.first === null ? "" : `<div class="foot">${s.first}–${s.last} · ${s.ny} années complètes${s.primary ? "" : " · poste complémentaire calé"}</div>`);
 }
 function placeTip(el, container, clientX, clientY){
   const r = container.getBoundingClientRect();
@@ -776,7 +781,7 @@ const spCanvas = $("spCanvas");
 const spCtx = spCanvas.getContext("2d");
 let spW = 0, spH = 0;
 function updateStationPanel(){
-  if(selectedStation < 0 || !STATIONS[selectedStation]){
+  if(selectedStation < 0 || !STATIONS[selectedStation] || !STATIONS[selectedStation].anom){
     stationPanel.classList.remove("open");
     return;
   }
@@ -994,7 +999,7 @@ function updateLayerButtons(){
 }
 function buildLayerButtons(){
   const wrap = $("layerControls"); wrap.innerHTML = "";
-  const groups = [["saisons", "Saisons"], ["journuit", "Jour / nuit"], ["extremes", "Extrêmes"], ["clim", "Climatisation"], ["gelees", "Dates de gelée"]];
+  const groups = [["saisons", "Saisons"], ["journuit", "Jour / nuit"], ["extremes", "Extrêmes"], ["clim", "Climatisation"], ["gelees", "Dates de gelée"], ["hom", "Séries homogénéisées 1959–2022"]];
   groups.forEach(([gkey, glabel]) => {
     const gdiv = document.createElement("div"); gdiv.className = "layer-group";
     const lab = document.createElement("span"); lab.className = "layer-group-label"; lab.textContent = glabel;
@@ -1073,10 +1078,11 @@ $("yearSlider").addEventListener("input", e => {
 
 /* ---------- modes ---------- */
 const tabButtons = Array.from(document.querySelectorAll(".tabs button"));
-const climIdx = DATA.layers.findIndex(L => L.group === "clim");
+const TAB_GROUPS = tabButtons.map(b => b.dataset.group).filter(Boolean);   // groupes ayant leur propre onglet
 function updateTabs(){
+  const g = DATA.layers[layerIdx].group, tabGroup = TAB_GROUPS.includes(g) ? g : undefined;
   tabButtons.forEach(b => {
-    const on = b.dataset.mode === mode && (mode !== "layer" || !!b.dataset.group === (layerIdx === climIdx));
+    const on = b.dataset.mode === mode && (mode !== "layer" || b.dataset.group === tabGroup);
     b.classList.toggle("active", on); b.setAttribute("aria-selected", on ? "true" : "false");
   });
 }
@@ -1101,7 +1107,7 @@ function setMode(m, opts={}){
 tabButtons.forEach(b => b.addEventListener("click", () => {
   const m = b.dataset.mode;
   if(b.classList.contains("active")) return;
-  if(m === "layer"){ layerIdx = b.dataset.group ? climIdx : 0; updateLayerButtons(); }
+  if(m === "layer"){ layerIdx = b.dataset.group ? DATA.layers.findIndex(L => L.group === b.dataset.group) : 0; updateLayerButtons(); }
   setMode(m, {force: true, autoplay: m === "anomaly", restart: m === "anomaly"});
 }));
 $("showStations").addEventListener("change", e => {
@@ -1408,11 +1414,11 @@ const PERIOD_CHARTS = [
 ];
 
 /* ---------- palmarès régional ---------- */
-function buildPalmares(){
-  const wrap = $("palmaresTable"); wrap.innerHTML = "";
-  DATA.palmares.forEach(p => {
+function buildPalmares(id, list){
+  const wrap = $(id); wrap.innerHTML = "";
+  list.forEach(p => {
     const row = document.createElement("div"); row.className = "pal-row";
-    row.innerHTML = `<span class="pal-rank">${p.rang}</span><span class="pal-name" title="${p.region} · ${p.n} stations">${p.region}</span>` +
+    row.innerHTML = `<span class="pal-rank">${p.rang}</span><span class="pal-name" title="${p.region}${p.n ? ` · ${p.n} stations` : ""}">${p.region}</span>` +
       `<span class="pal-val">+${fmt(p.trend,2)} <small>[${fmt(p.lo,2)} ; ${fmt(p.hi,2)}]</small></span>`;
     wrap.appendChild(row);
   });
@@ -1443,7 +1449,8 @@ async function init(){
   updateStats();
   buildPeriodButtons();
   buildLayerButtons();
-  buildPalmares();
+  buildPalmares("palmaresTable", DATA.palmares);
+  buildPalmares("palmaresHomTable", DATA.palmaresHom);
   updateLegend(); updateCaption(); updateYearUI();
   projectGeoToPixels();
   resizeMap(); resizeChart();

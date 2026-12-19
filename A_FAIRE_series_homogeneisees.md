@@ -1,6 +1,14 @@
-# À faire : passer les cartes de tendance sur les séries homogénéisées (LSH)
+# Séries homogénéisées (LSH) : fait et reste à faire
 
-Noté le 15 décembre 2026. Rien n'est commencé dans le projet.
+Noté le 15 décembre 2026, mis à jour le 19 décembre 2026.
+
+**Fait** (`scripts/12_homogeneisees.py`) : étapes 1 à 3, cartes de tendance, accélération, saisons, jour/nuit, palmarès régional et validation croisée.
+Les cartes LSH s'ajoutent aux cartes 1950–2025, elles ne les remplacent pas : les étapes 4 et 5 ci-dessous sont donc adaptées en ce sens.
+
+**Reste** :
+- écart des normales sur les LSH (à décider) ;
+- contrôle des gelées, degrés-jours et extrêmes avec les SQR (étape 7) ;
+- palmarès départemental LSH : non fait, 255 séries pour 95 départements, c'est peu.
 
 ## Pourquoi
 

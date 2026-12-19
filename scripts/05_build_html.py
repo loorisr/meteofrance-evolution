@@ -37,6 +37,25 @@ def series(name, stats):
             "pct": round(stats.get("pct", 0), 1)}
 
 
+def add_homogenised(data, ids):
+    """Ajoute les couches et le palmarès des séries homogénéisées (12) ; ids : postes de data["stations"]."""
+    hom = json.load(open(os.path.join(WORK, "homogeneisees.json")))
+    df = pd.read_csv(os.path.join(DATA, "stations_homogeneisees.csv"), dtype={"NUM_POSTE": str}).set_index("NUM_POSTE")
+    n = len(data["layers"])
+    data["layers"] += [{**l, "img": img_uri(os.path.join(FRAMES, l["frame"]), "image/png")} for l in hom["layers"]]
+    rows = dict(zip(ids, data["stations"]))
+    for pid, r in df.iterrows():
+        if pid not in rows:   # série homogénéisée sans données quotidiennes exploitables
+            rows[pid] = [r["nom"], r["lat"], r["lon"], int(r["alti"]), pid[:2], None, None, 0] + [None] * 6 + [0, None, None, None]
+            data["stations"].append(rows[pid])
+        vals = [None if pd.isna(r[f"trend_{l['key']}"]) else round(float(r[f"trend_{l['key']}"]), 3) for l in hom["layers"]]
+        rows[pid][17] = (rows[pid][17] or [None] * n) + vals
+    data["stats"]["nStations"] = len(data["stations"])
+    pal = pd.read_csv(os.path.join(DATA, "palmares_regions_homogeneisees.csv"))
+    data["palmaresHom"] = [{"rang": int(r.rang), "region": r.region, "trend": r.tendance_1959_2022,
+                            "lo": r.ic95_bas, "hi": r.ic95_haut} for r in pal.itertuples()]
+
+
 def main():
     meta = pd.read_csv(os.path.join(DATA, "stations_tendances.csv"), dtype={"NUM_POSTE": str})
     anom = pd.read_csv(os.path.join(WORK, "anomalies_stations.csv"),
@@ -190,6 +209,12 @@ def main():
             "anom": [img_uri(os.path.join(FRAMES, f"anom_{y}.jpg"), "image/jpeg") for y in years],
         },
     }
+    add_homogenised(data, sub["NUM_POSTE"].tolist())
+    write_html(data)
+    print("stations embarquées:", len(stations), "| frames:", len(years), "| stats:", data["stats"])
+
+
+def write_html(data):
     data_json = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
     html = open(TEMPLATE, encoding="utf-8").read()
     assert "__DATA_JSON__" in html
@@ -197,7 +222,6 @@ def main():
     with open(OUT, "w", encoding="utf-8") as f:
         f.write(html)
     print(f"écrit {OUT} ({os.path.getsize(OUT)/1e6:.2f} Mo)")
-    print("stations embarquées:", len(stations), "| frames:", len(years), "| stats:", data["stats"])
 
 
 if __name__ == "__main__":
